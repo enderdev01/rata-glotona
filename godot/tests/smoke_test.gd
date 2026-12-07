@@ -51,6 +51,12 @@ func _process(_d: float) -> bool:
 				check("Jugar starts level 1", g.state == "play" and g.lv.n == 1, "state=%s n=%d" % [g.state, g.lv.n])
 				g._physics_process(0.016)
 				check("level music follows the theme", g.music.track == "cocina", g.music.track)
+				root.size = Vector2i(1266, 584)  # a 19.5:9 phone
+				g.fit_screen()
+				var far: Texture2D = g.lv.layers[0].tex
+				check("long phones get a wider view, not black bars", g.W == 585 and g.mask_vp.size.x == 585 and far.get_width() - g.W >= roundf((g.lv.pw - g.W) * g.lv.layers[0].f), "W=%d" % g.W)
+				root.size = Vector2i(1440, 810)
+				g.fit_screen()
 				for i in 5:
 					g.add_score(100, 0, 0)
 				check("5 scoring actions in a row give a x2 streak", g.mult() == 2 and g.score == 400 + 200, "mult=%d score=%d" % [g.mult(), g.score])

@@ -1,13 +1,15 @@
 extends Node2D
 ## HUD and overlays drawn above the world (unaffected by the world's lighting).
 
-const W := 480
+var W := 480  # set by the game: wider on long phones
 const H := 270
 const HEART := ["0110110", "1111111", "1111111", "0111110", "0011100", "0001000"]
 const EYE := ["0111110", "1100011", "1101011", "1100011", "0111110"]
 const EYEC := ["0000000", "0000000", "1111111", "0111110", "0000000"]
 
 var game
+var SL := 0.0  # safe-area insets (notch, rounded corners), in game pixels
+var SR := 0.0
 var _a := 1.0  # alpha multiplier for fading banners
 
 
@@ -44,7 +46,7 @@ func _draw() -> void:
 	if g.demo_on():
 		_title(g)
 		return
-	var x := 6.0
+	var x := 6.0 + SL
 	var y := 6.0
 	var ng = g.next_gate()
 	var need: int = ng.need if ng != null else 0
@@ -69,10 +71,10 @@ func _draw() -> void:
 	_t(("%d/%d" % [lv.eaten, need]) if ng != null else str(lv.eaten), x + 50, y + 22, "#8fe07a" if ok else "#ddd0b2", 1, 0, "#100d0a")
 	if not P.lit:
 		_t("en la sombra", x + 104, y + 12, "#8fe07a", 1, 0, "#100d0a")
-	_t("%06d" % g.score, W - 6, 6, "#ddd0b2", 2, 2, "#100d0a")
-	_t(lv.th.name, W - 6, 20, "#9d927a", 1, 2, "#100d0a")
-	var sx := 170.0
+	_t("%06d" % g.score, W - 6 - SR, 6, "#ddd0b2", 2, 2, "#100d0a")
+	_t(lv.th.name, W - 6 - SR, 20, "#9d927a", 1, 2, "#100d0a")
 	var sw := 140.0
+	var sx := roundf((W - sw) / 2.0)
 	draw_rect(Rect2(sx, 9, sw, 1), Color(0.91, 0.86, 0.75, 0.35))
 	draw_rect(Rect2(sx + sw - 1, 7, 2, 5), Color("#8fe07a") if ok or ng == null else Color("#c4483e"))
 	draw_rect(Rect2(roundf(sx + clampf(P.x / lv.end_x, 0, 1) * sw) - 1, 8, 3, 3), Color("#efd27a"))
@@ -175,8 +177,8 @@ func _touch_ui() -> void:
 	var g = game
 	if not DisplayServer.is_touchscreen_available() or (g.state != "play" and g.state != "pause"):
 		return
-	draw_rect(Rect2(W - 17, 30, 2, 7), Color(0.94, 0.89, 0.75, 0.55))
-	draw_rect(Rect2(W - 12, 30, 2, 7), Color(0.94, 0.89, 0.75, 0.55))
+	draw_rect(Rect2(W - 17 - SR, 30, 2, 7), Color(0.94, 0.89, 0.75, 0.55))
+	draw_rect(Rect2(W - 12 - SR, 30, 2, 7), Color(0.94, 0.89, 0.75, 0.55))
 	if g.state != "play":
 		return
 	var s = g.TP.stick
@@ -249,7 +251,7 @@ func _title(g) -> void:
 	var bs: Dictionary = g.spr.bstack
 	for k in 2:
 		var fi := int(floorf(g.tick / 4.0 + k * 8)) % 16
-		var bx := 40.0 if k == 0 else W - 84.0
+		var bx := roundf(W / 2.0) + (-200.0 if k == 0 else 156.0)  # burgers flank the title
 		draw_texture_rect_region(bs.tex, Rect2(bx, 14 + roundf(sin(g.tick * 0.08 + k * 2) * 2), 44, 44), Rect2(fi * bs.w, 0, bs.w, bs.h))
 	_t("RATA GLOTONA", W / 2.0, 24, "#efe2c0", 6, 1, "#1b140d")
 	_t("La cocina cerró. Las hamburguesas siguen ahí.", W / 2.0, 66, "#cdbf9c", 1, 1, "#120f0b")
@@ -267,8 +269,8 @@ func _title(g) -> void:
 
 func _howto(g) -> void:
 	_dim(0.72)
-	var px := 40.0
-	var pw := W - 80.0
+	var pw := 400.0
+	var px := roundf((W - pw) / 2.0)
 	draw_rect(Rect2(px, 16, pw, H - 76), Color(0.055, 0.043, 0.031, 0.86))
 	draw_rect(Rect2(px, 16, pw, 1), Color(0.91, 0.86, 0.75, 0.4))
 	_t("Cómo se juega", W / 2.0, 26, "#efe2c0", 3, 1, "#120f0b")
@@ -344,7 +346,7 @@ func _mascot(g) -> void:
 	var k := "eat" if t % 400 > 370 else ("idle1" if (t >> 5) % 2 else "idle0")
 	var i: int = m.idx.get(k, 0)
 	var sc := 2.0
-	var x0 := 14.0
+	var x0 := 14.0 + SL
 	var y0: float = H - 22.0 - m.h * sc
 	var cA := Color("#b08072")
 	var cB := Color("#7c564c")

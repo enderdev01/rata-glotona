@@ -5,7 +5,7 @@ extends RefCounted
 const TS := 12
 const FL := 23
 const LR := 26
-const W := 480
+const WMAX := 640  # widest play area (about 21:9); background textures are built this wide
 const H := 270
 const C_DOT := 46
 const C_HASH := 35
@@ -165,10 +165,10 @@ func load_level(n_: int, s: int) -> void:
 		mist.append({"x": r.randf() * pw, "y": ph * 0.45 + r.randf() * ph * 0.45, "rx": 60 + r.randf() * 90, "ry": 12 + r.randf() * 15, "sp": 0.06 + r.randf() * 0.15})
 	if th.shafts:
 		for k in 6:
-			shafts.append({"x": r.randf() * (W + (pw - W) * 0.3), "w": 12 + r.randf() * 27, "sk": 45 + r.randf() * 75, "ph": r.randf() * 6})
+			shafts.append({"x": r.randf() * (WMAX + (pw - WMAX) * 0.3), "w": 12 + r.randf() * 27, "sk": 45 + r.randf() * 75, "ph": r.randf() * 6})
 	# background life: fans, smoke, blinking beacons, moths at lamps, a passing car
-	var mw := W + (pw - W) * 0.4
-	var fw := W + (pw - W) * 0.15
+	var mw := WMAX + (pw - WMAX) * 0.4
+	var fw := WMAX + (pw - WMAX) * 0.15
 	if th.fans:
 		var x := r.randf() * 200
 		while x < mw:

@@ -2,7 +2,7 @@ extends Node2D
 ## Rata Glotona: game loop, simulation and world drawing. Port of the HTML prototype (../index.html);
 ## the logic keeps its per-tick units (60 ticks per second) so the feel matches.
 
-const W := 480
+var W := 480  # play-area width: 480 on 16:9, wider on long phones (set by fit_screen)
 const H := 270
 const TS := 12
 const FL := 23
@@ -106,6 +106,9 @@ var layer_nodes: Array = []
 var dark_mat: ShaderMaterial
 var rad_tex: ImageTexture  # soft radial light, white with linear alpha falloff
 var vignette: ImageTexture
+var mask_vp: SubViewport
+var SL := 0.0  # safe-area insets in game pixels (notch, rounded corners): HUD stays inside them
+var SR := 0.0
 
 
 class Player extends Body:
@@ -163,6 +166,8 @@ func _ready() -> void:
 	hud.set_script(load("res://scripts/hud.gd"))
 	hud.game = self
 	layer.add_child(hud)
+	fit_screen()
+	get_viewport().size_changed.connect(fit_screen)
 	for i in 120:
 		rain.append(Vector2(randf() * (W + 60), randf() * H))
 	for i in 50:
@@ -194,6 +199,16 @@ func _ready() -> void:
 			K[KEY_RIGHT] = true
 		elif a == "--god":
 			P.inv = 1 << 30
+		elif a.begins_with("--safe="):  # simulate a notch on desktop
+			SL = float(a.substr(7))
+			SR = SL
+			hud.SL = SL
+			hud.SR = SR
+		elif a == "--perf":
+			var pf := Node.new()
+			pf.set_script(load("res://tools/perf.gd"))
+			pf.g = self
+			add_child(pf)
 		elif a.begins_with("--shot="):
 			var tr := Node.new()
 			tr.set_script(load("res://scripts/trailer.gd"))
@@ -209,15 +224,10 @@ func _build_layers() -> void:
 			var d := Vector2(x + 0.5 - 32, y + 0.5 - 32).length() / 32.0
 			ri.set_pixel(x, y, Color(1, 1, 1, clampf(1.0 - d, 0, 1)))
 	rad_tex = ImageTexture.create_from_image(ri)
-	var vi := Image.create_empty(W, H, false, Image.FORMAT_RGBA8)
-	for y in H:
-		for x in W:
-			var d := Vector2(x - W / 2.0, y - H / 2.0).length()
-			vi.set_pixel(x, y, Color(0, 0, 0, clampf((d - H * 0.35) / (H * 0.6), 0, 1) * 0.55))
-	vignette = ImageTexture.create_from_image(vi)
 	var add := CanvasItemMaterial.new()
 	add.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
 	var vp := SubViewport.new()
+	mask_vp = vp
 	vp.size = Vector2i(W, H)
 	vp.transparent_bg = false
 	vp.disable_3d = true
@@ -234,6 +244,32 @@ func _build_layers() -> void:
 	dark.material = dark_mat
 	_layer("glow", self).material = add
 	_layer("over", self)
+
+
+## The height is fixed at 270 (stretch aspect keep_height), so a long phone gets a wider view instead of black bars.
+## Also reads the safe area, so the HUD clears the notch and the rounded corners.
+func fit_screen() -> void:
+	W = clampi(int(get_viewport().get_visible_rect().size.x), 480, Level.WMAX)
+	SL = 0.0
+	SR = 0.0
+	if OS.has_feature("mobile"):  # on desktop the safe area is the screen's, not the window's
+		var ws := DisplayServer.window_get_size()
+		var sa := DisplayServer.get_display_safe_area()
+		if ws.y > 0 and sa.size.x > 0:
+			var k := float(H) / ws.y
+			SL = clampf(roundf(sa.position.x * k), 0, 48)
+			SR = clampf(roundf((ws.x - sa.end.x) * k), 0, 48)
+	mask_vp.size = Vector2i(W, H)
+	dark_mat.set_shader_parameter("px", Vector2(W, H))
+	var vi := Image.create_empty(W, H, false, Image.FORMAT_RGBA8)
+	for y in H:
+		for x in W:
+			var d := Vector2(x - W / 2.0, y - H / 2.0).length()
+			vi.set_pixel(x, y, Color(0, 0, 0, clampf((d - H * 0.35) / (H * 0.6), 0, 1) * 0.55))
+	vignette = ImageTexture.create_from_image(vi)
+	hud.W = W
+	hud.SL = SL
+	hud.SR = SR
 
 
 func _layer(kind: String, parent: Node) -> Node2D:
@@ -359,7 +395,7 @@ func _input(e: InputEvent) -> void:
 			_menu_pointer(p, e.pressed, false)
 			return
 		if e.pressed:
-			if state == "play" and p.x > W - 40 and p.y < 40:
+			if state == "play" and p.x > W - 40 - SR and p.y < 40:
 				pause_game()
 				return
 			if state == "trans":
@@ -2063,6 +2099,13 @@ func pcirc(x: float, y: float, r: float, c: Color, dz := 0) -> void:
 	var R := ceili(r)
 	var cx := roundi(x)
 	var cy := roundi(y)
+	if dz == 0:  # solid: one rect per row (same pixels as the loop below, a fraction of the draw calls)
+		for j in range(-R, R + 1):
+			if j * j > r * r:
+				continue
+			var hw := floori(sqrt(r * r - j * j))
+			rect(cx - hw, cy + j, hw * 2 + 1, 1, c)
+		return
 	for j in range(-R, R + 1):
 		for i in range(-R, R + 1):
 			if i * i + j * j > r * r:
@@ -2226,6 +2269,8 @@ func _draw_world(cx: float, cy: float) -> void:
 			m.x = -m.rx
 		var x: float = m.x - cx * 0.85
 		var y: float = m.y - cy
+		if x + m.rx < 0 or x - m.rx > W:
+			continue
 		for k in range(1, 4):
 			_ci.draw_set_transform(Vector2(x, y), 0, Vector2(1, m.ry / m.rx))
 			_ci.draw_circle(Vector2.ZERO, m.rx * k / 3.0, mc)
@@ -2265,6 +2310,8 @@ func _draw_world(cx: float, cy: float) -> void:
 	if lv.agate != null and lv.agate.a < 1:
 		_draw_gate(lv.agate, true)
 	for d in lv.decals:
+		if not vis(d.x, 8):
+			continue
 		rect(d.x - 3, d.y - 1, 7, 1, Color("#3a2410"))
 		rect(d.x - 1, d.y - 2, 3, 1, Color("#5a3a18"))
 		rect(d.x + 3, d.y - 1, 1, 1, Color("#7a9a3a"))
@@ -2517,11 +2564,15 @@ func _draw_mask(cx: float, cy: float) -> void:
 
 
 func _glow(x: float, y: float, r: float, c: Color, a: float) -> void:
+	if x < -r or x > W + r or y < -r or y > H + r:  # off screen: four circles are not free on a phone
+		return
 	for i in range(1, 5):
 		_ci.draw_circle(Vector2(x, y), r * i / 4.0, Color(c, a * 0.25))
 
 
 func _cone(x: float, y: float, ang: float, half: float, ln: float, c: Color, a: float) -> void:
+	if x < -ln or x > W + ln:
+		return
 	_ci.draw_colored_polygon(PackedVector2Array([Vector2(x, y), Vector2(x + cos(ang - half) * ln, y + sin(ang - half) * ln), Vector2(x + cos(ang + half) * ln, y + sin(ang + half) * ln)]), Color(c, a))
 
 

@@ -4,7 +4,6 @@ extends RefCounted
 
 const TS := 12
 const FL := 23
-const W := 480
 const H := 270
 
 
@@ -112,7 +111,7 @@ static func render_tiles(lv: Level) -> Image:
 
 
 static func _layer(lv: Level, f: float, rp: Px.Ramp) -> Dictionary:
-	var w := int(ceil(W + (lv.pw - W) * f)) + 2
+	var w := int(ceil(Level.WMAX + (lv.pw - Level.WMAX) * f)) + 2
 	return {"img": Image.create_empty(w, lv.ph, false, Image.FORMAT_RGBA8), "f": f, "w": w, "lights": [], "rp": rp}
 
 
@@ -126,7 +125,7 @@ static func bg_layers(lv: Level) -> Dictionary:
 	var far := _layer(lv, 0.15, lv.rf)
 	var mid := _layer(lv, 0.4, lv.rm)
 	var near := _layer(lv, 0.7, lv.rn)
-	var fw := int(ceil(W + (lv.pw - W) * 1.3)) + 2
+	var fw := int(ceil(Level.WMAX + (lv.pw - Level.WMAX) * 1.3)) + 2
 	var fx := Image.create_empty(fw, H, false, Image.FORMAT_RGBA8)
 	var img: Image
 	var w: float
