@@ -1,2 +1,13 @@
+# agent tooling cache
+.atl/
 .DS_Store
 node_modules/
+
+# trailer: regenerable from the Godot captures (godot/tools/trailer_capture.sh, trailer/tools/encode.py)
+trailer/footage/
+trailer/assets/h/
+trailer/assets/v/
+trailer/assets/hc/
+trailer/assets/vc/
+trailer/.hyperframes/
+trailer/vertical/.hyperframes/
