@@ -1,0 +1,31 @@
+<template>
+  <style>
+    @font-face { font-family: "Pixelify Sans"; src: url("assets/fonts/PixelifySans.ttf"); font-weight: 400 700; }
+    #root { position: absolute; inset: 0; }
+    .card { position: absolute; inset: 0; background-image: repeating-linear-gradient(0deg, rgba(0,0,0,0.16) 0 4px, transparent 4px 8px); }
+    .k { background-color: #0b0907; }
+    .r { background-color: #c4483e; }
+    .line { position: absolute; left: 0; width: 100%; text-align: center; }
+    .t { display: inline-block; padding: 0 12px 12px 0; font-family: "Pixelify Sans"; font-weight: 700; line-height: 1; letter-spacing: 0.02em; color: #efe2c0; white-space: nowrap; }
+    .r .t { text-shadow: 8px 8px 0 #5a1a16; }
+    .k .t, .ov .t { text-shadow: 8px 8px 0 #120f0b; }
+    
+  </style>
+  <div id="root" data-composition-id="v-endcard" data-width="1080" data-height="1920">
+
+    <div id="v-e-bw" class="clip" data-start="0.2" data-duration="5.133" style="position: absolute; left: 408px; top: 256px; width: 264px; height: 264px"><div id="v-e-b" style="width: 264px; height: 264px; background: url('assets/sprites/bstack.png') 0 0 / 4224px 264px no-repeat; image-rendering: pixelated; transform-origin: 50% 100%"></div></div>
+    <div id="v-e-w" class="clip ov line" data-start="0.766" data-duration="4.567" style="top: 560px"><span id="v-e-wt" class="t" style="font-size: 110px; line-height: 1.05">RATA<br>GLOTONA</span></div>
+    <div id="v-e-c" class="clip line" data-start="1.3" data-duration="4.033" style="top: 853.0px"><span id="v-e-cb" data-var-text="cta" style="display: inline-block; padding: 20px 36px 26px; background: #c4483e; box-shadow: inset 0 -8px 0 #7a2620, 0 0 0 4px #0e0b08; font: 700 42px/1 'Pixelify Sans'; color: #fff1dc; letter-spacing: 0.02em; text-shadow: 4px 4px 0 #5a1a16; white-space: nowrap">PRONTO EN IPHONE</span></div>
+  </div>
+  <script>
+    (() => {
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo("#v-e-b", { y: -560 }, { y: 0, duration: 0.3, ease: "power2.in" }, 0.2);
+      tl.fromTo("#v-e-b", { scaleY: 0.78, scaleX: 1.12 }, { scaleY: 1, scaleX: 1, duration: 0.133, ease: "steps(2)" }, 0.5);
+      tl.fromTo("#v-e-b", { backgroundPosition: "0px 0px" }, { backgroundPosition: "-3960px 0px", duration: 0.533, ease: "steps(15)", repeat: 9 }, 0.2);
+      tl.fromTo("#v-e-wt", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.264, ease: "steps(12)" }, 0.766);
+      tl.fromTo("#v-e-cb", { scale: 1.15 }, { scale: 1, duration: 0.1, ease: "steps(3)" }, 1.3);
+      window.__timelines["v-endcard"] = tl;
+    })();
+  </script>
+</template>

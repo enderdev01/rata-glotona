@@ -1,0 +1,51 @@
+<template>
+  <style>
+    @font-face { font-family: "Pixelify Sans"; src: url("assets/fonts/PixelifySans.ttf"); font-weight: 400 700; }
+    #root { position: absolute; inset: 0; }
+    .card { position: absolute; inset: 0; background-image: repeating-linear-gradient(0deg, rgba(0,0,0,0.16) 0 4px, transparent 4px 8px); }
+    .k { background-color: #0b0907; }
+    .r { background-color: #c4483e; }
+    .line { position: absolute; left: 0; width: 100%; text-align: center; }
+    .t { display: inline-block; padding: 0 12px 12px 0; font-family: "Pixelify Sans"; font-weight: 700; line-height: 1; letter-spacing: 0.02em; color: #efe2c0; white-space: nowrap; }
+    .r .t { text-shadow: 8px 8px 0 #5a1a16; }
+    .k .t, .ov .t { text-shadow: 8px 8px 0 #120f0b; }
+    
+  </style>
+  <div id="root" data-composition-id="bosses" data-width="1920" data-height="1080">
+    <div id="bc" class="clip card k" data-start="0" data-duration="1.667">
+      <div class="line" style="top: 337px"><span id="bc1" class="t" style="font-size: 163px">UN JEFE</span></div>
+      <div class="line" style="top: 550px"><span id="bc2" class="t" style="font-size: 163px; line-height: 1.05; color: #c4483e">CADA 5 NIVELES</span></div>
+    </div>
+    <div id="bp0" class="clip card r" data-start="1.667" data-duration="0.417">
+      <div id="bp0s" style="position: absolute; left: 741px; top: 196px; width: 438px; height: 384px; background: url('assets/sprites/boss0.png') 0 0 / 5694px 384px no-repeat; image-rendering: pixelated"></div>
+      <div class="line" style="top: 610px"><span id="bp0t" class="t" style="font-size: 130px; line-height: 1.05">CHEF GRASIENTO</span></div>
+    </div>
+    <div id="bp1" class="clip card r" data-start="2.083" data-duration="0.417">
+      <div id="bp1s" style="position: absolute; left: 741px; top: 196px; width: 438px; height: 384px; background: url('assets/sprites/boss1.png') 0 0 / 5694px 384px no-repeat; image-rendering: pixelated"></div>
+      <div class="line" style="top: 610px"><span id="bp1t" class="t" style="font-size: 130px; line-height: 1.05">EL ENCARGADO</span></div>
+    </div>
+    <div id="bp2" class="clip card r" data-start="2.5" data-duration="0.833">
+      <div id="bp2s" style="position: absolute; left: 735px; top: 178px; width: 450px; height: 402px; background: url('assets/sprites/boss2.png') 0 0 / 5850px 402px no-repeat; image-rendering: pixelated"></div>
+      <div class="line" style="top: 610px"><span id="bp2t" class="t" style="font-size: 130px; line-height: 1.05">DON GRASA</span></div>
+    </div>
+  </div>
+  <script>
+    (() => {
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo("#bc .line", { scale: 1 }, { scale: 1.06, duration: 1.667, ease: "none" }, 0);
+      tl.fromTo("#bc1", { scale: 1.3 }, { scale: 1, duration: 0.1, ease: "steps(3)" }, 0);
+      tl.fromTo("#bc2", { opacity: 0 }, { opacity: 1, duration: 0.001 }, 0.417);
+      tl.fromTo("#bc2", { scale: 1.3 }, { scale: 1, duration: 0.1, ease: "steps(3)" }, 0.417);
+      tl.fromTo("#bp0 .line", { scale: 1 }, { scale: 1.05, duration: 0.417, ease: "none" }, 1.667);
+      tl.fromTo("#bp0t", { scale: 1.3 }, { scale: 1, duration: 0.1, ease: "steps(3)" }, 1.667);
+      tl.fromTo("#bp0s", { y: 60 }, { y: 0, duration: 0.1, ease: "steps(3)" }, 1.667);
+      tl.fromTo("#bp1 .line", { scale: 1 }, { scale: 1.05, duration: 0.417, ease: "none" }, 2.083);
+      tl.fromTo("#bp1t", { scale: 1.3 }, { scale: 1, duration: 0.1, ease: "steps(3)" }, 2.083);
+      tl.fromTo("#bp1s", { y: 60 }, { y: 0, duration: 0.1, ease: "steps(3)" }, 2.083);
+      tl.fromTo("#bp2 .line", { scale: 1 }, { scale: 1.05, duration: 0.833, ease: "none" }, 2.5);
+      tl.fromTo("#bp2t", { scale: 1.3 }, { scale: 1, duration: 0.1, ease: "steps(3)" }, 2.5);
+      tl.fromTo("#bp2s", { y: 60 }, { y: 0, duration: 0.1, ease: "steps(3)" }, 2.5);
+      window.__timelines["bosses"] = tl;
+    })();
+  </script>
+</template>

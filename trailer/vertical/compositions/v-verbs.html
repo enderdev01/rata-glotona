@@ -1,0 +1,34 @@
+<template>
+  <style>
+    @font-face { font-family: "Pixelify Sans"; src: url("assets/fonts/PixelifySans.ttf"); font-weight: 400 700; }
+    #root { position: absolute; inset: 0; }
+    .card { position: absolute; inset: 0; background-image: repeating-linear-gradient(0deg, rgba(0,0,0,0.16) 0 4px, transparent 4px 8px); }
+    .k { background-color: #0b0907; }
+    .r { background-color: #c4483e; }
+    .line { position: absolute; left: 0; width: 100%; text-align: center; }
+    .t { display: inline-block; padding: 0 12px 12px 0; font-family: "Pixelify Sans"; font-weight: 700; line-height: 1; letter-spacing: 0.02em; color: #efe2c0; white-space: nowrap; }
+    .r .t { text-shadow: 8px 8px 0 #5a1a16; }
+    .k .t, .ov .t { text-shadow: 8px 8px 0 #120f0b; }
+    
+  </style>
+  <div id="root" data-composition-id="v-verbs" data-width="1080" data-height="1920">
+    <div id="v-vb0" class="clip card k" data-start="0.0" data-duration="0.508"><div class="line" style="top: 470px"><span id="v-vb0t" class="t" style="font-size: 260px">COME</span></div></div>
+    <div id="v-vb1" class="clip card r" data-start="2.034" data-duration="0.508"><div class="line" style="top: 542px"><span id="v-vb1t" class="t" style="font-size: 117px">ESCÓNDETE</span></div></div>
+    <div id="v-vb2" class="clip card k" data-start="4.068" data-duration="0.508"><div class="line" style="top: 470px"><span id="v-vb2t" class="t" style="font-size: 260px">PISA</span></div></div>
+    <div id="v-vb3" class="clip card r" data-start="6.102" data-duration="0.508"><div class="line" style="top: 495px"><span id="v-vb3t" class="t" style="font-size: 211px">TREPA</span></div></div>
+    <div id="v-vb4" class="clip card k" data-start="8.136" data-duration="0.508"><div class="line" style="top: 495px"><span id="v-vb4t" class="t" style="font-size: 211px">ROMPE</span></div></div>
+    <div id="v-vb5" class="clip card r" data-start="10.169" data-duration="0.508"><div class="line" style="top: 556px"><span id="v-vb5t" class="t" style="font-size: 88px">ABRE PUERTAS</span></div></div>
+  </div>
+  <script>
+    (() => {
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo("#v-vb0t", { scale: 1.3 }, { scale: 1, duration: 0.1, ease: "steps(3)" }, 0.0);
+      tl.fromTo("#v-vb1t", { scale: 1.3 }, { scale: 1, duration: 0.1, ease: "steps(3)" }, 2.034);
+      tl.fromTo("#v-vb2t", { scale: 1.3 }, { scale: 1, duration: 0.1, ease: "steps(3)" }, 4.068);
+      tl.fromTo("#v-vb3t", { scale: 1.3 }, { scale: 1, duration: 0.1, ease: "steps(3)" }, 6.102);
+      tl.fromTo("#v-vb4t", { scale: 1.3 }, { scale: 1, duration: 0.1, ease: "steps(3)" }, 8.136);
+      tl.fromTo("#v-vb5t", { scale: 1.3 }, { scale: 1, duration: 0.1, ease: "steps(3)" }, 10.169);
+      window.__timelines["v-verbs"] = tl;
+    })();
+  </script>
+</template>

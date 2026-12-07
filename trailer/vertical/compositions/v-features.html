@@ -1,0 +1,36 @@
+<template>
+  <style>
+    @font-face { font-family: "Pixelify Sans"; src: url("assets/fonts/PixelifySans.ttf"); font-weight: 400 700; }
+    #root { position: absolute; inset: 0; }
+    .card { position: absolute; inset: 0; background-image: repeating-linear-gradient(0deg, rgba(0,0,0,0.16) 0 4px, transparent 4px 8px); }
+    .k { background-color: #0b0907; }
+    .r { background-color: #c4483e; }
+    .line { position: absolute; left: 0; width: 100%; text-align: center; }
+    .t { display: inline-block; padding: 0 12px 12px 0; font-family: "Pixelify Sans"; font-weight: 700; line-height: 1; letter-spacing: 0.02em; color: #efe2c0; white-space: nowrap; }
+    .r .t { text-shadow: 8px 8px 0 #5a1a16; }
+    .k .t, .ov .t { text-shadow: 8px 8px 0 #120f0b; }
+    
+  </style>
+  <div id="root" data-composition-id="v-features" data-width="1080" data-height="1920">
+    <div id="v-f0" class="clip card k" data-start="0.0" data-duration="1.333">
+      <div class="line" style="top: 463px"><span id="v-f0a" class="t" style="font-size: 117px">NIVELES</span></div>
+      <div class="line" style="top: 620px"><span id="v-f0b" class="t" style="font-size: 117px">INFINITOS</span></div>
+    </div>
+    <div id="v-f1" class="clip card r" data-start="1.333" data-duration="1.333">
+      <div class="line" style="top: 463px"><span id="v-f1a" class="t" style="font-size: 117px">RETO</span></div>
+      <div class="line" style="top: 620px"><span id="v-f1b" class="t" style="font-size: 117px">DIARIO</span></div>
+    </div>
+  </div>
+  <script>
+    (() => {
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo("#v-f0 .line", { scale: 1 }, { scale: 1.07, duration: 1.333, ease: "none" }, 0.0);
+      tl.fromTo("#v-f0a", { scale: 1.3 }, { scale: 1, duration: 0.1, ease: "steps(3)" }, 0.0);
+      tl.fromTo("#v-f0b", { scale: 1.3 }, { scale: 1, duration: 0.1, ease: "steps(3)" }, 0.333);
+      tl.fromTo("#v-f1 .line", { scale: 1 }, { scale: 1.07, duration: 1.333, ease: "none" }, 1.333);
+      tl.fromTo("#v-f1a", { scale: 1.3 }, { scale: 1, duration: 0.1, ease: "steps(3)" }, 1.333);
+      tl.fromTo("#v-f1b", { scale: 1.3 }, { scale: 1, duration: 0.1, ease: "steps(3)" }, 1.667);
+      window.__timelines["v-features"] = tl;
+    })();
+  </script>
+</template>

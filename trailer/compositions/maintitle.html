@@ -1,0 +1,43 @@
+<template>
+  <style>
+    @font-face { font-family: "Pixelify Sans"; src: url("assets/fonts/PixelifySans.ttf"); font-weight: 400 700; }
+    #root { position: absolute; inset: 0; }
+    .card { position: absolute; inset: 0; background-image: repeating-linear-gradient(0deg, rgba(0,0,0,0.16) 0 4px, transparent 4px 8px); }
+    .k { background-color: #0b0907; }
+    .r { background-color: #c4483e; }
+    .line { position: absolute; left: 0; width: 100%; text-align: center; }
+    .t { display: inline-block; padding: 0 12px 12px 0; font-family: "Pixelify Sans"; font-weight: 700; line-height: 1; letter-spacing: 0.02em; color: #efe2c0; white-space: nowrap; }
+    .r .t { text-shadow: 8px 8px 0 #5a1a16; }
+    .k .t, .ov .t { text-shadow: 8px 8px 0 #120f0b; }
+    
+  </style>
+  <div id="root" data-composition-id="maintitle" data-width="1920" data-height="1080">
+
+    <div id="mt-card" class="clip card k" data-start="0" data-duration="2.667">
+      <div id="mt-shk" style="position: absolute; inset: 0">
+      <div id="mt-bw" style="position: absolute; left: 810px; top: 180px; width: 300px; height: 300px"><div id="mt-b" style="width: 300px; height: 300px; background: url('assets/sprites/bstack.png') 0 0 / 4800px 300px no-repeat; image-rendering: pixelated"></div></div>
+      <div class="line" style="top: 550px"><span id="mt-t" class="t" style="font-size: 190px; line-height: 1.05">RATA <em style="font-style: normal; color: #c4483e">GLOTONA</em></span></div>
+      </div>
+      <div id="mt-flash" style="position: absolute; inset: 0; background: #c4483e"></div>
+    </div>
+  </div>
+  <script>
+    (() => {
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo("#mt-shk", { scale: 1 }, { scale: 1.06, duration: 2.397, ease: "none" }, 0.27);
+      tl.fromTo("#mt-t", { scale: 1.5 }, { scale: 1, duration: 0.1, ease: "steps(3)" }, 0);
+      tl.fromTo("#mt-bw", { scale: 1.4 }, { scale: 1, duration: 0.1, ease: "steps(3)" }, 0);
+      tl.set("#mt-shk", { x: 14, y: -10 }, 0.0);
+      tl.set("#mt-shk", { x: -12, y: 8 }, 0.033);
+      tl.set("#mt-shk", { x: 10, y: -6 }, 0.067);
+      tl.set("#mt-shk", { x: -8, y: 6 }, 0.1);
+      tl.set("#mt-shk", { x: 5, y: -3 }, 0.133);
+      tl.set("#mt-shk", { x: -3, y: 2 }, 0.167);
+      tl.set("#mt-shk", { x: 1, y: -1 }, 0.2);
+      tl.set("#mt-shk", { x: 0, y: 0 }, 0.233);
+      tl.fromTo("#mt-flash", { opacity: 1 }, { opacity: 0, duration: 0.067, ease: "steps(2)" }, 0);
+      tl.fromTo("#mt-b", { backgroundPosition: "0px 0px" }, { backgroundPosition: "-4500px 0px", duration: 0.533, ease: "steps(15)", repeat: 4 }, 0);
+      window.__timelines["maintitle"] = tl;
+    })();
+  </script>
+</template>

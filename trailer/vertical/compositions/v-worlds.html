@@ -1,0 +1,40 @@
+<template>
+  <style>
+    @font-face { font-family: "Pixelify Sans"; src: url("assets/fonts/PixelifySans.ttf"); font-weight: 400 700; }
+    #root { position: absolute; inset: 0; }
+    .card { position: absolute; inset: 0; background-image: repeating-linear-gradient(0deg, rgba(0,0,0,0.16) 0 4px, transparent 4px 8px); }
+    .k { background-color: #0b0907; }
+    .r { background-color: #c4483e; }
+    .line { position: absolute; left: 0; width: 100%; text-align: center; }
+    .t { display: inline-block; padding: 0 12px 12px 0; font-family: "Pixelify Sans"; font-weight: 700; line-height: 1; letter-spacing: 0.02em; color: #efe2c0; white-space: nowrap; }
+    .r .t { text-shadow: 8px 8px 0 #5a1a16; }
+    .k .t, .ov .t { text-shadow: 8px 8px 0 #120f0b; }
+    
+  </style>
+  <div id="root" data-composition-id="v-worlds" data-width="1080" data-height="1920">
+    <div id="v-w0" class="clip ov" data-start="0.0" data-duration="2.034" style="position: absolute; top: 300px; left: 0; width: 100%; text-align: center;">
+      <div><span id="v-w0n" class="t" style="font-size: 110px">LA COCINA</span></div>
+      <div style="margin-top: 14px"><span id="v-w0s" class="t" style="font-size: 38px; color: #d8c49a">Turno de noche</span></div>
+    </div>
+    <div id="v-w1" class="clip ov" data-start="2.034" data-duration="2.034" style="position: absolute; top: 300px; left: 0; width: 100%; text-align: center;">
+      <div><span id="v-w1n" class="t" style="font-size: 105px">EL ALMACÉN</span></div>
+      <div style="margin-top: 14px"><span id="v-w1s" class="t" style="font-size: 38px; color: #d8c49a">Harina y ratoneras</span></div>
+    </div>
+    <div id="v-w2" class="clip ov" data-start="4.068" data-duration="2.034" style="position: absolute; top: 300px; left: 0; width: 100%; text-align: center;">
+      <div><span id="v-w2n" class="t" style="font-size: 96px">EL CALLEJÓN</span></div>
+      <div style="margin-top: 14px"><span id="v-w2s" class="t" style="font-size: 38px; color: #d8c49a">Lluvia y papas fritas</span></div>
+    </div>
+  </div>
+  <script>
+    (() => {
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo("#v-w0n", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.198, ease: "steps(9)" }, 0.05);
+      tl.fromTo("#v-w0s", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.168, ease: "steps(14)" }, 0.35);
+      tl.fromTo("#v-w1n", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.22, ease: "steps(10)" }, 2.084);
+      tl.fromTo("#v-w1s", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.216, ease: "steps(18)" }, 2.384);
+      tl.fromTo("#v-w2n", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.242, ease: "steps(11)" }, 4.118);
+      tl.fromTo("#v-w2s", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.252, ease: "steps(21)" }, 4.418);
+      window.__timelines["v-worlds"] = tl;
+    })();
+  </script>
+</template>
