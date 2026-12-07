@@ -64,7 +64,7 @@ func _draw() -> void:
 		draw_rect(Rect2(x + 45 + i * 9 + hs, y + 3, 7, 5), Color("#c4483e") if i < P.hp else Color("#3a1e1b"))
 		if i < P.hp:
 			draw_rect(Rect2(x + 45 + i * 9 + hs, y + 3, 7, 1), Color("#e3796a"))
-	_t("NIVEL %d" % lv.n, x + 36, y + 11, "#efd27a", 1, 0, "#100d0a")
+	_t("TUTORIAL" if lv.n == 0 else "NIVEL %d" % lv.n, x + 36, y + 11, "#efd27a", 1, 0, "#100d0a")
 	_icon(x + 93, y + 11, EYE if P.lit else EYEC, Color("#d8cba8") if P.lit else Color("#8fe07a"))
 	var bm: Dictionary = g.spr.burg
 	draw_texture(bm.tex, Vector2(x + 34, y + 19))
@@ -106,8 +106,8 @@ func _draw() -> void:
 	if st == "play":
 		if g.banner_t > 0 and B == null:
 			var a := minf(1, minf(g.banner_t / 25.0, (150 - g.banner_t) / 15.0))
-			var n := "Nivel %d" % lv.n
-			var sub: String = (lv.th.name + ". " + lv.th.sub) if lv.n % 5 == 1 else "Esta puerta pide %d hamburguesas" % need
+			var n := "Tutorial" if lv.n == 0 else "Nivel %d" % lv.n
+			var sub: String = "Tu primer turno: sigue los letreros" if lv.n == 0 else ((lv.th.name + ". " + lv.th.sub) if lv.n % 5 == 1 else "Esta puerta pide %d hamburguesas" % need)
 			var bw := maxi(PixelFont.width(n, 3), PixelFont.width(sub)) + 30
 			var bx := roundf((W - bw) / 2.0)
 			_a = a
@@ -147,7 +147,7 @@ func _draw() -> void:
 		if tt >= 24 and tt < 1000:
 			_summary(g, tt)
 		elif p > 0.85:
-			_t("Nivel %d" % lv.n, W / 2.0, 110, "#efd27a", 3, 1, "#120f0b")
+			_t("Tutorial" if lv.n == 0 else "Nivel %d" % lv.n, W / 2.0, 110, "#efd27a", 3, 1, "#120f0b")
 	elif st == "over":
 		_dim(minf(0.72, g.over_t / 30.0))
 		if g.over_t > 15:
@@ -292,7 +292,7 @@ func _summary(g, tt: int) -> void:
 	if sm.is_empty():
 		return
 	var cx := W / 2.0
-	_t("¡Jefe vencido!" if sm.boss else "Nivel %d superado" % sm.n, cx, 50, "#efd27a", 3, 1, "#120f0b")
+	_t("¡Jefe vencido!" if sm.boss else ("¡Tutorial superado!" if sm.n == 0 else "Nivel %d superado" % sm.n), cx, 50, "#efd27a", 3, 1, "#120f0b")
 	var rows := [
 		["Hamburguesas", "%d de %d" % [sm.eaten, sm.total], ""],
 		["Enemigos aturdidos", str(sm.kills), ""],

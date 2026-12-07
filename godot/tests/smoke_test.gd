@@ -48,7 +48,12 @@ func _process(_d: float) -> bool:
 				g.activate("done")
 				check("Listo returns to the title", g.state == "title")
 				g.activate("play")
-				check("Jugar starts level 1", g.state == "play" and g.lv.n == 1, "state=%s n=%d" % [g.state, g.lv.n])
+				var tut_gate = g.next_gate()
+				check("a new player's first game is the tutorial", g.state == "play" and g.lv.n == 0 and g.lv.signs.size() == 9 and g.lv.total > tut_gate.need, "n=%d signs=%d burgers=%d need=%d" % [g.lv.n, g.lv.signs.size(), g.lv.total, tut_gate.need])
+				g.level_done()
+				check("finishing the tutorial is remembered", g.seen.has("tutorial") and g.summary.n == 0)
+				g.start_run()
+				check("after the tutorial, Jugar starts level 1", g.state == "play" and g.lv.n == 1, "state=%s n=%d" % [g.state, g.lv.n])
 				g._physics_process(0.016)
 				check("level music follows the theme", g.music.track == "cocina", g.music.track)
 				root.size = Vector2i(1266, 584)  # a 19.5:9 phone

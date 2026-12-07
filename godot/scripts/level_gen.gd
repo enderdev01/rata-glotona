@@ -14,8 +14,8 @@ const CODE := {"#": 35, ".": 46, "=": 61, "G": 71, "D": 68, "<": 60, ">": 62, "C
 # name: [first level it can appear, themes allowed (empty = all)]
 const CHUNKS := {
 	"patrol": [1, []], "stairs": [1, []], "traps": [1, []], "pit": [1, []], "crates": [2, []],
-	"grill": [2, ["cocina"]], "shaft": [3, []], "fan": [3, []], "roach": [4, []], "tunnel": [4, []],
-	"wind": [6, []], "conveyor": [6, ["almacen"]], "cook": [7, []], "steam": [8, ["callejon", "cocina"]],
+	"grill": [2, ["cocina", "mercado"]], "shaft": [3, []], "fan": [3, []], "roach": [4, []], "tunnel": [4, []],
+	"wind": [6, []], "conveyor": [6, ["almacen", "mercado"]], "cook": [7, []], "steam": [8, ["callejon", "cocina", "alcantarillas", "azotea"]],
 }
 
 var _ops: Array = []
@@ -135,8 +135,53 @@ func _put(k: String, o: Dictionary) -> void:
 	_objs.append(e)
 
 
+## Level 0: the hand-made tutorial. One lesson per stretch, each announced by a sign (see main.TUT), in the order
+## a new player needs them: move, jump, hold to jump higher, run over a pit, trap, worker, wall climb, crate, gate.
+func tutorial() -> Dictionary:
+	_g = PackedByteArray()
+	_g.resize(MW * LR)
+	_g.fill(DOT)
+	_objs = []
+	_diff = 0.0
+	_fill(0, FL, MW, LR - FL, "#")
+	_fill(0, 0, MW, 2, "#")
+	_fill(0, 0, 1, LR, "#")
+	_put("spawn", {"x": 2, "y": FL})
+	_put("sign", {"x": 5, "t": "move"}); _put("lamp", {"x": 7, "y": 4})
+	_put("burger", {"x": 9, "y": 22}); _put("burger", {"x": 11, "y": 22})
+	_put("sign", {"x": 15, "t": "jump"})  # a 2-tile step: a tap clears it
+	_fill(19, 21, 3, 2, "#"); _put("burger", {"x": 20, "y": 20})
+	_put("sign", {"x": 25, "t": "high"}); _put("lamp", {"x": 30, "y": 4})  # a 5-tile ledge: only a held jump reaches it
+	_fill(29, 18, 4, 5, "#"); _put("burger", {"x": 30, "y": 17}); _put("burger", {"x": 31, "y": 17})
+	_put("sign", {"x": 37, "t": "run"})  # 8 tiles: too far walking (~6), easy running (~10)
+	_fill(41, FL, 8, LR - FL, "."); _put("burger", {"x": 44, "y": 19}); _put("lamp", {"x": 44, "y": 4, "flick": true})
+	_put("sign", {"x": 53, "t": "trap"}); _put("trap", {"x": 57, "y": FL}); _put("burger", {"x": 61, "y": 22})
+	_fill(65, 22, 1, 1, "#"); _fill(88, 22, 1, 1, "#")  # curbs keep the worker in his stretch
+	_put("sign", {"x": 67, "t": "worker"}); _put("lamp", {"x": 79, "y": 4})
+	_put("worker", {"x": 80, "y": FL})
+	_fill(70, 19, 4, 1, "="); _put("burger", {"x": 71, "y": 18}); _put("burger", {"x": 84, "y": 22})
+	_put("sign", {"x": 91, "t": "wall"}); _put("lamp", {"x": 97, "y": 4})  # a shaft: in from below, climb, out below
+	_fill(94, 2, 2, 18, "#"); _fill(99, 2, 2, 18, "#")
+	_put("burger", {"x": 97, "y": 22}); _put("burger", {"x": 97, "y": 13}); _put("burger", {"x": 97, "y": 6})
+	_put("sign", {"x": 102, "t": "crate"}); _fill(105, 20, 3, 3, "#"); _fill(108, 22, 2, 1, "C")  # walk off the box onto the crates: the fall breaks them, and here they always hold a burger
+	_put("sign", {"x": 113, "t": "gate"}); _put("lamp", {"x": 116, "y": 4})
+	_fill(118, 2, 1, FL - 2, "D")
+	_put("gate", {"x": 118, "top": 2, "need": 9})
+	_put("end", {"x": 121})
+	_fill(124, 0, 1, LR, "#")
+	var w := 125
+	var out := PackedByteArray()
+	out.resize(w * LR)
+	for y in LR:
+		for k in w:
+			out[y * w + k] = _g[y * MW + k]
+	return {"g": out, "w": w, "objs": _objs}
+
+
 ## Returns {g: PackedByteArray (w*LR, row-major), w, objs}.
 func generate(n: int, seed_: int) -> Dictionary:
+	if n == 0:
+		return tutorial()
 	var tk := Themes.of_level(n)
 	var th: Dictionary = Themes.T[tk]
 	var r := RandomNumberGenerator.new()
@@ -224,4 +269,4 @@ func generate(n: int, seed_: int) -> Dictionary:
 
 
 static func BOSSES_FOR(n: int) -> Dictionary:
-	return Themes.BOSSES[(n / 5 - 1) % 3]
+	return Themes.BOSSES[(n / 5 - 1) % Themes.BOSSES.size()]

@@ -71,6 +71,19 @@ const TIPS := {
 	"blower": ["Soplador", "Te empuja. Cuando parpadea, va a soplar."],
 	"belt": ["Cinta", "Te arrastra hacia un lado."],
 }
+## Tutorial signs (level 0): [touch lines, keyboard lines], and the first-encounter tip each one replaces.
+const TUT := {
+	"move": [["Pulgar izquierdo:", "desliza para moverte"], ["Flechas para moverte"]],
+	"jump": [["Pulgar derecho:", "toca para saltar"], ["Espacio para saltar"]],
+	"high": [["Mantén el pulgar", "para saltar más alto"], ["Mantén Espacio", "para saltar más alto"]],
+	"run": [["Desliza más lejos para correr", "y salta el hueco"], ["Shift para correr", "y salta el hueco"]],
+	"trap": [["Ratonera: sáltala"], ["Ratonera: sáltala"]],
+	"worker": [["En la sombra no te ve: mira el ojo", "O salta sobre su cabeza"], ["En la sombra no te ve: mira el ojo", "O salta sobre su cabeza"]],
+	"wall": [["Salta contra la pared", "para trepar"], ["Salta contra la pared", "para trepar"]],
+	"crate": [["Cae fuerte sobre la caja", "para romperla"], ["Cae fuerte sobre la caja", "para romperla"]],
+	"gate": [["La puerta pide hamburguesas", "Mira el contador"], ["La puerta pide hamburguesas", "Mira el contador"]],
+}
+const TUT_TIP := {"run": "pit", "trap": "trap", "worker": "worker", "crate": "crate"}
 var new_best := false
 var run_seed := 1
 var shk := 0.0
@@ -92,7 +105,7 @@ var MENU := {"sel": 0, "press": "", "kb": false, "hover": false}
 # menu background: the game plays itself, silent and unhurt, cycling levels of all three themes
 var DEMO := {"i": randi() % 9, "stuck": 0, "best": 0.0, "hold": 0, "jump": false, "run": false, "fade": 0}
 const DEMO_LV := [2, 3, 4, 7, 8, 9, 12, 13, 14]
-const CAUSE := {"sweep": "¡Te barrieron!", "grill": "¡Rata a la plancha!", "pit": "Te tragó el foso", "roach": "Ganaron las cucarachas", "shot": "¡Te dieron de lleno!", "trap": "¡Ratonera!", "steam": "Vapor hirviendo", "wave": "¡La onda te alcanzó!"}
+const CAUSE := {"sweep": "¡Te barrieron!", "grill": "¡Rata a la plancha!", "pit": "Te tragó el foso", "roach": "Ganaron las cucarachas", "shot": "¡Te dieron de lleno!", "trap": "¡Ratonera!", "steam": "Vapor hirviendo", "wave": "¡La onda te alcanzó!", "gas": "¡Te fumigaron!"}
 var parts: Array = []
 var pops: Array = []
 var fx: Array = []
@@ -298,6 +311,11 @@ func save() -> void:
 
 ## Shows the card for the first unseen hazard that is on screen.
 func check_tips() -> void:
+	if lv.n == 0:  # the tutorial teaches with its signs; passing one counts as seeing its tip
+		for sg in lv.signs:
+			if P.x > sg.x - 40 and TUT_TIP.has(sg.t):
+				seen[TUT_TIP[sg.t]] = true
+		return
 	if not tip.is_empty() and tip.t < 220:
 		return
 	tip = {}
@@ -977,7 +995,7 @@ func break_crate(tx: int, ty: int) -> void:
 		chunks(tx * TS + 6, (y + 1) * TS - 2, "wood", 6, 2)
 		dust(tx * TS + 6, (y + 1) * TS, 3)
 		add_score(20, tx * TS + 6, y * TS - 6)
-		if randf() < 0.35:
+		if lv.n == 0 or randf() < 0.35:  # the tutorial's crates always pay
 			lv.burgers.append({"x": tx * TS + 1, "y": y * TS + 2, "ph": tx, "got": false})
 			lv.total += 1
 			star(tx * TS + 6, y * TS + 6, "#f6d27a", 0.8)
@@ -1234,7 +1252,10 @@ func update_roach(r: Body) -> void:
 
 func mk_boss(o: Dictionary) -> Body:
 	var b := Body.new()
-	b.x = o.x * TS - 5; b.y = FL * TS - 46; b.w = 22; b.h = 46; b.face = -1; b.st = "wait"
+	b.x = o.x * TS - 5; b.w = 22; b.h = 46; b.face = -1; b.st = "wait"
+	if o.kind == 5:  # El Gato: long and low
+		b.w = 40; b.h = 28
+	b.y = FL * TS - b.h
 	b.hp = o.hp; b.max_hp = o.hp; b.kind = o.kind; b.title = o.name; b.ax0 = o.ax0 * TS; b.ax1 = o.ax1 * TS
 	return b
 
@@ -1253,15 +1274,29 @@ func start_boss() -> void:
 
 
 ## The attack pool grows with the boss kind and with phase 2 (half health).
+## The first three grow one rule at a time; the later three each have their own style:
+## La Frutera throws fruit and drops crates, La Exterminadora gasses the floor, El Gato pounces.
 func pick_attack(b: Body) -> void:
 	var k := b.kind
 	var p2 := b.phase > 1
 	var o := ["charge", "charge"]
-	if k >= 1 or p2: o.append("slam")
-	if k != 1: o.append("throw")
-	if k >= 1 and lv.roaches.filter(func(r): return r.tmp and r.alive).size() < 2: o.append("summon")
-	if k == 2 or (k == 1 and p2): o.append("rain")
-	if p2 and k != 1: o.append("fire")
+	var few_roaches := lv.roaches.filter(func(r): return r.tmp and r.alive).size() < 2
+	match k:
+		3:
+			o = ["charge", "charge", "throw", "throw", "rain"]
+			if p2: o.append("slam")
+		4:
+			o = ["charge", "charge", "fire", "fire", "slam"]
+			if p2 and few_roaches: o.append("summon")  # the gas drives the roaches out
+		5:
+			o = ["charge", "charge", "slam"]  # a charge into the wall is what leaves it dizzy
+			if p2: o.append("rain")  # knocks flowerpots off the ledges
+		_:
+			if k >= 1 or p2: o.append("slam")
+			if k != 1: o.append("throw")
+			if k >= 1 and few_roaches: o.append("summon")
+			if k == 2 or (k == 1 and p2): o.append("rain")
+			if p2 and k != 1: o.append("fire")
 	var a: String = o.pick_random()
 	if a == b.last:
 		a = o.pick_random()
@@ -1269,7 +1304,7 @@ func pick_attack(b: Body) -> void:
 	var q := 0.75 if p2 else 1.0
 	if a == "charge":
 		b.st = "wind"
-		b.t = int((40 - k * 6) * q)
+		b.t = int((40 - mini(k, 3) * 6) * q)  # the later bosses keep a readable wind-up
 		b.bounces = 1 if p2 else 0
 		sfx.play("alert")
 	elif a == "slam":
@@ -1321,7 +1356,7 @@ func update_boss(b: Body) -> void:
 		move_y(b)
 		return
 	var dx := P.x + P.w / 2 - (b.x + b.w / 2)
-	var spd := 1.0 + (0.3 if b.phase > 1 else 0.0) + b.kind * 0.1
+	var spd := 1.0 + (0.3 if b.phase > 1 else 0.0) + mini(b.kind, 3) * 0.1
 	var top := -12.0 if lv.th.out else 26.0
 	if b.phase > 1 and tick % 10 == 0:
 		parts.append({"x": b.x + b.w / 2 + (randf() - 0.5) * 12, "y": b.y - 18, "vx": (randf() - 0.5) * 0.4, "vy": -0.8, "g": -0.01, "life": 24.0, "c": Color(0.92, 0.92, 0.92, 0.5)})
@@ -1377,7 +1412,7 @@ func update_boss(b: Body) -> void:
 			b.vx = 0
 			face_p.call()
 			if b.t == 42 or b.t == 28 or (b.kind > 1 and b.t == 14):
-				throw_at(b.x + b.w / 2 + b.face * 14, b.y + 12, "pan" if b.kind == 2 else "patty", (randf() - 0.5) * 50)
+				throw_at(b.x + b.w / 2 + b.face * 14, b.y + 12, {2: "pan", 3: "fruit"}.get(b.kind, "patty"), (randf() - 0.5) * 50)
 			b.t -= 1
 			if b.t <= 0:
 				b.st = "rec"
@@ -1416,7 +1451,7 @@ func update_boss(b: Body) -> void:
 				sfx.play("roar")
 				var seg := (b.ax1 - b.ax0 - 2 * TS) / 3
 				var i := clampi(floori((P.x - b.ax0 - TS) / seg), 0, 2)
-				lv.fires.append({"x0": b.ax0 + TS + i * seg, "x1": b.ax0 + TS + (i + 1) * seg, "t": 0})
+				lv.fires.append({"x0": b.ax0 + TS + i * seg, "x1": b.ax0 + TS + (i + 1) * seg, "t": 0, "gas": b.kind == 4})
 			b.t -= 1
 			if b.t <= 0:
 				b.st = "rec"
@@ -1440,7 +1475,7 @@ func update_boss(b: Body) -> void:
 			star(b.x + (b.w if b.face < 0 else 0.0), b.y + 16, "#fff1d0", 1)
 		else:
 			b.st = "dizzy"
-			b.t = 130 - b.kind * 20
+			b.t = 130 - mini(b.kind, 3) * 20
 			shk = 7
 			sfx.play("crash")
 			star(b.x + (b.w if b.face > 0 else 0.0), b.y + 16, "#fff1d0", 1.4)
@@ -1459,10 +1494,11 @@ func update_boss(b: Body) -> void:
 		puff(b.x + b.w, b.y + b.h, 1, 1.6)
 	if P.dead:
 		return
-	var stomp := P.vy > 0 and overlap(b.x, b.y - 14, b.w, 20, P) and P.prev_b <= b.y + 6
+	var pad := 30.0 if b.kind == 5 else 14.0  # the cat is low: landing on the shelf above it counts, as it does over the others
+	var stomp := P.vy > 0 and overlap(b.x, b.y - pad, b.w, pad + 6, P) and P.prev_b <= b.y + 6
 	if stomp:
 		P.vy = -6.6
-		P.y = b.y - 14 - P.h
+		P.y = minf(P.y, b.y - 14 - P.h)
 		if b.st == "dizzy":
 			b.hp -= 1
 			b.flash_t = 14
@@ -1621,10 +1657,12 @@ func world() -> void:
 	for i in range(lv.fires.size() - 1, -1, -1):
 		var f: Dictionary = lv.fires[i]
 		f.t += 1
+		var gas: bool = f.get("gas", false)
 		if f.t > 60 and tick % 2 == 0:
-			parts.append({"x": f.x0 + randf() * (f.x1 - f.x0), "y": FL * TS - 2, "vx": (randf() - 0.5) * 0.4, "vy": -1 - randf(), "g": -0.01, "life": 20.0, "c": Color("#ffb040") if randf() < 0.5 else Color("#ff6020"), "glow": true})
-		if f.t > 60 and f.t < 170 and not P.dead and overlap(f.x0, FL * TS - 14, f.x1 - f.x0, 14, P):
-			hurt(-1 if P.x + P.w / 2 < (f.x0 + f.x1) / 2 else 1, "grill")
+			var pc := (Color("#9ad870") if randf() < 0.5 else Color("#5aa050")) if gas else (Color("#ffb040") if randf() < 0.5 else Color("#ff6020"))
+			parts.append({"x": f.x0 + randf() * (f.x1 - f.x0), "y": FL * TS - 2, "vx": (randf() - 0.5) * 0.4, "vy": -1 - randf(), "g": -0.01, "life": 20.0, "c": pc, "glow": not gas})
+		if f.t > 60 and f.t < 170 and not P.dead and overlap(f.x0, FL * TS - (22 if gas else 14), f.x1 - f.x0, 22 if gas else 14, P):
+			hurt(-1 if P.x + P.w / 2 < (f.x0 + f.x1) / 2 else 1, "gas" if gas else "grill")
 		if f.t >= 170:
 			lv.fires.remove_at(i)
 	for i in range(lv.waves.size() - 1, -1, -1):
@@ -1747,7 +1785,7 @@ func start_run(is_daily := false) -> void:
 	daily = is_daily
 	daily_key = today_key()
 	run_seed = hash("rata-glotona-" + daily_key) if daily else randi()
-	begin(1)
+	begin(1 if daily or seen.has("tutorial") else 0)  # a new player starts with the tutorial
 
 
 ## Level bonus, time bonus (faster than 90 s) and a clean-sweep bonus; the breakdown shows during the transition.
@@ -1759,6 +1797,9 @@ func level_done() -> void:
 	score += level_pts + time_pts + sweep_pts
 	summary = {"n": lv.n, "eaten": lv.eaten, "total": lv.total, "kills": lv.kills, "secs": secs, "level": level_pts, "time": time_pts, "sweep": sweep_pts, "boss": lv.boss != null}
 	run_burgers += lv.eaten
+	if lv.n == 0:
+		seen["tutorial"] = true
+		save()
 	state = "trans"
 	trans_t = 0
 	sfx.play("exit")
@@ -1872,7 +1913,7 @@ func menu_buttons() -> Array:
 				items.append({"id": "vibe", "label": vib_label(), "x": c - 75, "y": 154, "w": 150, "h": 36})
 			items.append({"id": "done", "label": "Listo", "x": c - 60, "y": H - 52, "w": 120, "h": 36, "pri": true})
 			return items
-		"howto": return [{"id": "back", "label": "Entendido", "x": c - 60, "y": H - 50, "w": 120, "h": 36, "pri": true}]
+		"howto": return [{"id": "back", "label": "Entendido", "x": c - 126, "y": H - 50, "w": 120, "h": 36, "pri": true}, {"id": "tutorial", "label": "Tutorial", "x": c + 6, "y": H - 50, "w": 120, "h": 36}]
 		"pause":
 			return [{"id": "resume", "label": "Seguir", "x": c - 75, "y": 110, "w": 150, "h": 36, "pri": true}] + _row([{"id": "settings", "label": "Ajustes", "w": 100}, {"id": "menu", "label": "Salir al menú", "w": 120}], 154)
 		"over":
@@ -1901,6 +1942,9 @@ func activate(id: String) -> void:
 	MENU.press = ""
 	match id:
 		"play": start_run()
+		"tutorial":
+			seen.erase("tutorial")
+			start_run()
 		"daily": start_run(true)
 		"again": start_run(daily)
 		"vibe":
@@ -2309,6 +2353,9 @@ func _draw_world(cx: float, cy: float) -> void:
 			_draw_gate(gt, gt.boss)
 	if lv.agate != null and lv.agate.a < 1:
 		_draw_gate(lv.agate, true)
+	for sg in lv.signs:
+		if vis(sg.x, 40):
+			_draw_sign_post(sg)
 	for d in lv.decals:
 		if not vis(d.x, 8):
 			continue
@@ -2338,6 +2385,11 @@ func _draw_world(cx: float, cy: float) -> void:
 		if not b.got and vis(b.x):
 			frame("bstack", int(floorf(tick / 4.0 + b.ph * 5)) % 16, b.x + 5 - 11, b.y + roundf(sin(tick * 0.08 + b.ph) * 1.5) + 4 - 12)
 	for s in lv.shots:
+		if s.k == "fruit":  # a tomato, drawn: it spins too fast to need a stacked sprite
+			pcirc(s.x, s.y, 3.5, Color("#c43a2a"))
+			pcirc(s.x - 1, s.y - 1, 1.5, Color("#ee6a4a"))
+			rect(s.x - 1, s.y - 5, 3, 1, Color("#5a8a3a"))
+			continue
 		var set_ := "cstack" if s.k == "box" else ("pstack" if s.k == "pan" else "mstack")
 		var m: Dictionary = spr[set_]
 		frame(set_, int(floorf(s.spin * 0.9)) % m.n, s.x - m.w / 2.0, s.y - m.h * 0.66)
@@ -2433,6 +2485,9 @@ func _draw_over(cx: float, cy: float) -> void:
 		rect(L.lx + cos(m.a) * m.r, L.ly + 8 + sin(m.a * 1.6) * m.r * 0.5, 1, 1, Color("#fff0c8") if (tick >> 1) % 3 else Color("#bba67a"))
 	if not P.hidden and not P.dead and not P.lit:
 		rect(roundf(P.x + P.w / 2 + P.face * (9 if P.face > 0 else 8)), roundf(P.y + P.h - 9), 1, 1, Color("#ffe9a8"))
+	for sg in lv.signs:
+		if vis(sg.x, 160):
+			_draw_sign_text(sg)
 	for p in pops:
 		var c: Color = p.c
 		c.a = minf(1, p.t / 20.0)
@@ -2555,7 +2610,7 @@ func _draw_mask(cx: float, cy: float) -> void:
 		if f.t > 40:
 			var x: float = f.x0
 			while x < f.x1:
-				_lighten(x + 18 - cx, FL * TS - 8 - cy, 44, 0.7 if f.t > 60 else 0.25)
+				_lighten(x + 18 - cx, FL * TS - 8 - cy, 44, (0.3 if f.get("gas", false) else 0.7) if f.t > 60 else 0.25)
 				x += 36
 	if lv.car != null and lv.car.t <= 0:
 		_light_cone(lv.car.x + lv.car.dir * 14, lv.ph - 44 - cy * 0.4, 0.0 if lv.car.dir > 0 else PI, 0.2, 120, 0.55)
@@ -2609,7 +2664,7 @@ func _draw_glow(cx: float, cy: float) -> void:
 		if f.t > 60:
 			var x: float = f.x0
 			while x < f.x1:
-				_glow(x + 18 - cx, FL * TS - 6 - cy, 26, Color8(255, 110, 40), 0.14)
+				_glow(x + 18 - cx, FL * TS - 6 - cy, 26, Color8(130, 220, 90) if f.get("gas", false) else Color8(255, 110, 40), 0.1 if f.get("gas", false) else 0.14)
 				x += 36
 	for hh in lv.hot:
 		var x: float = hh.x + 6 - cx
@@ -2770,6 +2825,44 @@ func _draw_gate(gt: Dictionary, boss_g: bool) -> void:
 	rect(x + 3, sy - 5, 6, 3, Color("#8fe07a") if ok else Color("#e05a48"))
 
 
+## A small chalkboard on a post: the lesson's words float above it (see _draw_sign_text).
+func _draw_sign_post(sg: Dictionary) -> void:
+	var x: float = sg.x
+	var y := FL * TS
+	rect(x - 1, y - 18, 2, 18, Color("#3a2a1c"))
+	rect(x - 9, y - 30, 18, 13, Color("#5a4029"))
+	rect(x - 8, y - 29, 16, 11, Color("#1f2a22"))
+	rect(x - 8, y - 29, 16, 1, Color("#33443a"))
+	var k: String = sg.t
+	var c := Color("#efe2c0")
+	match k:  # a chalk doodle hints at the lesson
+		"move", "run":
+			rect(x - 5, y - 24, 9, 1, c); rect(x + 2, y - 26, 1, 5, c); rect(x + 3, y - 25, 1, 3, c)
+		"jump", "high", "wall":
+			rect(x, y - 27, 1, 7, c); rect(x - 2, y - 25, 5, 1, c); rect(x - 1, y - 26, 3, 1, c)
+		"gate":
+			for i in 3: rect(x - 4 + i * 3, y - 27, 1, 7, c)
+		_:
+			rect(x - 1, y - 27, 2, 4, Color("#efd27a")); rect(x - 1, y - 22, 2, 1, Color("#efd27a"))
+
+
+## The lesson's words, readable over the darkness; they fade in as the rat comes close.
+func _draw_sign_text(sg: Dictionary) -> void:
+	var d := absf(P.x + P.w / 2 - sg.x)
+	var a := clampf((150.0 - d) / 50.0, 0, 1)
+	if a <= 0:
+		return
+	var lines: Array = TUT[sg.t][0 if DisplayServer.is_touchscreen_available() else 1]
+	var y0 := FL * TS - 36 - lines.size() * 9
+	var bw := 0
+	for l in lines:
+		bw = maxi(bw, PixelFont.width(l))
+	var bx: float = roundf(sg.x - bw / 2.0 - 4)
+	rect(bx, y0 - 3, bw + 8, lines.size() * 9 + 4, Color(0.05, 0.04, 0.03, 0.72 * a))
+	for i in lines.size():
+		PixelFont.draw(_ci, lines[i], sg.x - _cx, y0 + i * 9 - _cy, Color(Color("#efe2c0") if i == 0 else Color("#efd27a"), a), 1, 1, Color(0.07, 0.06, 0.04, a))
+
+
 func _draw_trap(t: Dictionary) -> void:
 	var x: float = t.x + (1.0 if t.get("warn", false) and t.snap == 0 and (tick >> 1) % 2 else 0.0)  # trembles when the rat is close
 	var y: float = t.y
@@ -2789,6 +2882,22 @@ func _draw_trap(t: Dictionary) -> void:
 
 func _draw_fire(f: Dictionary) -> void:
 	var y := FL * TS
+	if f.get("gas", false):  # La Exterminadora's gas: a green warning line, then a low rolling cloud
+		if f.t < 60:
+			if (tick >> 2) % 2:
+				var x0: float = roundf(f.x0)
+				while x0 < f.x1:
+					rect(x0, y - 1, 2, 1, Color("#9ad870"))
+					x0 += 3
+			return
+		var a := clampf((170 - f.t) / 20.0, 0, 1) * 0.75
+		var x1: float = f.x0 + 4
+		while x1 < f.x1 - 2:
+			var r := 6.0 + sin(x1 * 0.3 + tick * 0.12) * 2.0
+			pcirc(x1, y - 8 + sin(x1 + tick * 0.08) * 2, r, Color(0.45, 0.7, 0.35, a), 1)
+			pcirc(x1 + 3, y - 12 + cos(x1 * 0.5 + tick * 0.1) * 2, r * 0.6, Color(0.7, 0.88, 0.55, a), 1)
+			x1 += 9
+		return
 	if f.t < 60:
 		if (tick >> 2) % 2:
 			var x: float = roundf(f.x0)

@@ -1,0 +1,224 @@
+<!DOCTYPE html><meta charset="utf-8"><title>Rata Glotona sprites</title><script>
+// Generated from ../../../index.html (the prototype): drawing helpers, the rat and the people. Edit here, then: node export.mjs
+const rng=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const mix=(a,b,t)=>[0,1,2].map(i=>Math.round(a[i]+(b[i]-a[i])*t));
+const rgb=(c,a)=>a===undefined?`rgb(${c[0]},${c[1]},${c[2]})`:`rgba(${c[0]},${c[1]},${c[2]},${a})`;
+const clamp=(v,a,b)=>v<a?a:v>b?b:v;
+const isS=c=>c==='#'||c==='G'||c==='D'||c==='<'||c==='>'||c==='C';
+const overlap=(x,y,w,h,b)=>x<b.x+b.w&&x+w>b.x&&y<b.y+b.h&&y+h>b.y;
+const fmt=f=>{const s=Math.floor(f/60);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+function mkCv(w,h,rf){const c=document.createElement('canvas');c.width=Math.max(1,Math.ceil(w));c.height=Math.max(1,Math.ceil(h));const g=c.getContext('2d',rf?{willReadFrequently:true}:undefined);g.imageSmoothingEnabled=false;return[c,g]}
+function box(g,x,y,w,h,c){g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))}
+function line(g,x0,y0,x1,y1,c){g.fillStyle=c;x0=Math.round(x0);y0=Math.round(y0);x1=Math.round(x1);y1=Math.round(y1);const dx=Math.abs(x1-x0),dy=-Math.abs(y1-y0),sx=x0<x1?1:-1,sy=y0<y1?1:-1;let e=dx+dy;for(let i=0;i<800;i++){g.fillRect(x0,y0,1,1);if(x0===x1&&y0===y1)break;const e2=2*e;if(e2>=dy){e+=dy;x0+=sx}if(e2<=dx){e+=dx;y0+=sy}}}
+function cable(g,x1,y1,x2,y2,sag,c,r,drip=0,thick=1){g.fillStyle=c;const n=Math.max(2,Math.abs(x2-x1)|0);let py=null;for(let i=0;i<=n;i++){const t=i/n,x=Math.round(x1+(x2-x1)*t),y=Math.round(y1+(y2-y1)*t+sag*4*t*(1-t));if(py!==null&&Math.abs(y-py)>1)g.fillRect(x,Math.min(y,py),1,Math.abs(y-py));g.fillRect(x,y,1,thick);py=y;if(drip&&r()<drip)g.fillRect(x,y,1,2+(r()*r()*20|0))}}
+function drips(g,x,y,w,r,col,p,max){for(let i=0;i<w;i++)if(r()<p){g.fillStyle=col(r());g.fillRect(x+i,y,1,1+(r()*r()*max|0))}}
+function ell(g,cx,cy,rx,ry,c){if(c)g.fillStyle=c;for(let y=Math.floor(cy-ry);y<=Math.ceil(cy+ry);y++){const t=(y+.5-cy)/ry;if(t<-1||t>1)continue;const hw=rx*Math.sqrt(1-t*t),x0=Math.round(cx-hw),x1=Math.round(cx+hw);if(x1>x0)g.fillRect(x0,y,x1-x0,1)}}
+// shaded ellipse, light from top-left · p=[dark,mid,light,highlight]
+function sell(g,cx,cy,rx,ry,p){for(let y=Math.floor(cy-ry);y<=Math.ceil(cy+ry);y++){const ny=(y+.5-cy)/ry;if(ny<-1||ny>1)continue;const hw=rx*Math.sqrt(1-ny*ny);for(let x=Math.round(cx-hw);x<Math.round(cx+hw);x++){const nx=(x+.5-cx)/rx,v=-(nx*.45+ny*.9);g.fillStyle=v>.6?p[3]:v>.1?p[2]:v>-.45?p[1]:p[0];g.fillRect(x,y,1,1)}}}
+function srect(g,x,y,w,h,p){box(g,x,y,w,h,p[1]);if(w>2&&h>2){box(g,x,y,w,1,p[2]);box(g,x,y,1,h,p[2]);box(g,x+w-1,y+1,1,h-1,p[0]);box(g,x+1,y+h-1,w-1,1,p[0])}}
+function pcirc(g,x,y,r,c,dz=0){g.fillStyle=c;const R=Math.ceil(r),cx=Math.round(x),cy=Math.round(y);for(let j=-R;j<=R;j++)for(let i=-R;i<=R;i++){if(i*i+j*j>r*r)continue;const px=cx+i,py=cy+j;if(dz===1&&(px+py)&1)continue;if(dz===2&&((px&1)||(py&1)))continue;g.fillRect(px,py,1,1)}}
+
+/* ---------- sprite builder: draw parts, then a 1px outline around the silhouette ---------- */
+function sprite(w,h,draw,post,ol='#130e0b'){const[c,g]=mkCv(w,h,true);draw(g);
+ if(ol){const d=g.getImageData(0,0,w,h),a=d.data,o=hex(ol),m=new Uint8Array(w*h);for(let i=0;i<w*h;i++)m[i]=a[i*4+3]>0;
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x;if(m[i]){if((y&&!m[i-w])||(x&&!m[i-1])){const j=i*4;a[j]+=(255-a[j])*.3;a[j+1]+=(238-a[j+1])*.3;a[j+2]+=(205-a[j+2])*.3}continue}if((x&&m[i-1])||(x<w-1&&m[i+1])||(y&&m[i-w])||(y<h-1&&m[i+w])){const j=i*4;a[j]=o[0];a[j+1]=o[1];a[j+2]=o[2];a[j+3]=255}}g.putImageData(d,0,0)}
+ if(post)post(g);return c}
+function flipC(c){const[f,g]=mkCv(c.width,c.height);g.scale(-1,1);g.drawImage(c,-c.width,0);return f}
+const TINT=new Map();
+function tinted(c,col){let m=TINT.get(c);if(!m){m={};TINT.set(c,m)}if(!m[col]){const[f,g]=mkCv(c.width,c.height);g.drawImage(c,0,0);g.globalCompositeOperation='source-in';g.fillStyle=col;g.fillRect(0,0,c.width,c.height);m[col]=f}return m[col]}
+
+const EDGE=new Map();
+function edgeOf(c){let e=EDGE.get(c);if(e)return e;const[f,g]=mkCv(c.width,c.height),sd=c.getContext('2d').getImageData(0,0,c.width,c.height).data,d=g.createImageData(c.width,c.height);for(let i=0;i<sd.length;i+=4)if(sd[i+3]===255&&sd[i]===19&&sd[i+1]===14&&sd[i+2]===11)d.data[i]=d.data[i+1]=d.data[i+2]=d.data[i+3]=255;g.putImageData(d,0,0);EDGE.set(c,f);return f}
+/* ---------- sprites: rat (more pixels: ~32x14 body+head, procedural tail) ---------- */
+const RC={o:'#140e0b',fur:['#2c241e','#4a3d31','#6d5b47','#9c8664'],bel:'#a58d6d',pink:'#d6998d',pinkD:'#9a6258',eye:'#0b0806',shine:'#fff4de',wh:'#cdbf9f',tail:'#b08072',tailD:'#7c564c',mouth:'#5a2622'};
+const RW=38,RH=24,RAX=17;
+function ratFrame(o){const[bx,by,brx,bry]=o.b,[hx,hy]=o.h;
+ return sprite(RW,RH,g=>{
+  const ft=([x,y])=>{box(g,x,y,3,2,RC.pinkD);box(g,x+1,y,2,1,RC.pink)};
+  ft(o.f[0]);
+  sell(g,bx-2.6,by-1.1,brx*.66,bry*.95,RC.fur); // arched rump
+  sell(g,bx,by,brx,bry,RC.fur);
+  for(let i=0;i<4;i++)box(g,Math.round(bx-brx*.55+i*brx*.36),Math.round(by-bry*.55+(i&1)),2,1,RC.fur[1]); // fur strokes along the back
+  ell(g,bx+1.5,by+bry*.5,brx*.6,bry*.4,RC.bel);
+  if(o.ear==='back'){sell(g,hx-3.4,hy-3.4,3.4,1.7,RC.fur);ell(g,hx-3.6,hy-3.4,1.9,.8,RC.pink)}
+  sell(g,hx,hy,5,4.3,RC.fur);
+  sell(g,hx+4.1,hy+1.3,3.4,2.4,RC.fur);
+  if(o.ear!=='back'){sell(g,hx-2,hy-4.6,2.8,3.2,RC.fur);ell(g,hx-1.8,hy-4.2,1.4,2,RC.pink);box(g,Math.round(hx-2),Math.round(hy-4.6),1,1,'#f0b8a8')}
+  box(g,Math.round(hx+7),Math.round(hy+.6),2,2,RC.pink);
+  const ex=Math.round(hx+1.3),ey=Math.round(hy-1.5);
+  if(o.eye==='x'){for(const[a,b]of[[-1,-1],[1,-1],[0,0],[-1,1],[1,1]])box(g,ex+a,ey+b,1,1,RC.eye)}
+  else if(o.eye==='shut')box(g,ex-1,ey+1,3,1,RC.eye);
+  else{box(g,ex,ey,2,2,RC.eye);box(g,ex,ey,1,1,RC.shine)}
+  ft(o.f[1]);
+ },g=>{const sx=Math.round(hx+7),sy=Math.round(hy+3);g.fillStyle=RC.wh;for(let i=1;i<5;i++){g.fillRect(sx+i,sy-(i>>1),1,1);g.fillRect(sx+i,sy+1+(i>>2),1,1)}
+  if(o.mouth)box(g,Math.round(hx+4.5),Math.round(hy+3.4),2,1,RC.mouth)},RC.o)}
+const RF={},rat=(k,o)=>{const c=ratFrame(o);RF[k]=[c,flipC(c)]};
+rat('idle0',{b:[14,18.6,9.2,5.2],h:[23.5,16.6],f:[[6,22],[21,22]]});
+rat('idle1',{b:[14,18.3,9.2,5.5],h:[23.5,16.2],f:[[6,22],[21,22]]});
+[[0,[5,22],[22,22]],[-1,[7,21],[20,22]],[0,[9,22],[18,22]],[-1,[7,22],[20,21]]].forEach(([bob,r,f],i)=>rat('walk'+i,{b:[14,18.6+bob,9.2,5.2],h:[23.5,16.6+bob],f:[r,f]}));
+// gallop: long low body, ears pinned back, legs reach and gather
+[[[1,20],[29,20],19.2],[[8,22],[20,22],19.8],[[12,21],[16,21],18.2],[[4,22],[25,22],19.2]].forEach(([r,f,cy],i)=>rat('run'+i,{b:[14,cy,10.4,4.5],h:[25,cy-1.2],ear:'back',f:[r,f]}));
+rat('jump',{b:[14,17.6,8.4,5.9],h:[23,14.6],f:[[8,21],[19,20]]});
+rat('fall',{b:[14,18.2,9.2,5.3],h:[23.5,16.8],f:[[4,21],[23,21]]});
+rat('wall',{b:[13.5,18,8,6],h:[21.5,13.6],f:[[20,22],[23,14]]});
+rat('squash',{b:[14,20.6,10.6,3.6],h:[24,19.4],f:[[3,22],[23,22]]});
+rat('skid',{b:[13,19,9,5],h:[21.5,16.6],ear:'back',f:[[7,22],[26,22]]});
+rat('hurt',{b:[14,18.4,8.8,5.5],h:[23,16.2],ear:'back',eye:'x',mouth:1,f:[[5,21],[22,21]]});
+rat('eat',{b:[14,18.8,9.4,5.1],h:[23.5,17.2],eye:'shut',mouth:1,f:[[6,22],[21,22]]});
+/* ---------- sprites: people (procedural parts, scalable for bosses) ---------- */
+const SK=['#5d3d2b','#8f644a','#b78865','#d2a47e'];
+const ARMS={side:[[25,21,3,10],[25,31,3,3,1]],up:[[26,13,3,9],[26,10,3,3,1]],fwd:[[26,22,9,3],[34,22,3,3,1]],back:[[19,12,3,10],[18,9,3,3,1]],low:[[26,23,4,5],[29,27,4,4],[32,30,3,3,1]]};
+const TOOLS={
+ broom:{side:[[26,26,32,44],[30,41,7,5]],up:[[28,24,33,3],[30,0,7,5]],fwd:[[28,25,42,19],[41,15,5,8]],back:[[24,24,12,4],[7,0,7,5]],low:[[27,27,43,40],[41,39,8,5]],drop:[[6,45,30,45],[30,42,8,4]]},
+ spatula:{side:[[27,32,31,25],[30,20,5,6]],up:[[28,11,31,4],[29,0,5,5]],fwd:[[36,23,42,22],[42,19,6,5]],back:[[19,10,15,6],[11,1,6,6]],low:[[33,31,38,35],[38,33,6,5]],drop:[[10,45,20,45],[20,42,6,4]]},
+ tomato:{pan:1,side:[[27,33,27,33],[28,34,2.5,2.5]],up:[[27,9,27,9],[28,8,2.5,2.5]],fwd:[[36,23,36,23],[38,23,2.5,2.5]],back:[[19,8,19,8],[20,7,2.5,2.5]],low:[[34,32,34,32],[36,33,2.5,2.5]],drop:[[10,45,10,45],[12,44,2.5,2]]},
+ sprayer:{side:[[27,32,33,22],[33,20,3,2]],up:[[28,11,32,1],[31,0,3,2]],fwd:[[36,23,45,22],[45,21,3,2]],back:[[19,10,13,3],[11,2,3,2]],low:[[33,31,41,36],[41,35,3,2]],drop:[[10,45,24,45],[24,44,3,2]]},
+ pan:{pan:1,side:[[27,32,30,26],[31,23,4,2.4]],up:[[28,11,30,5],[30,3,4.5,2.6]],fwd:[[36,23,40,22],[44,22,4.5,2.6]],back:[[19,10,16,6],[13,4,4.5,2.6]],low:[[33,31,37,34],[40,35,4.5,2.6]],drop:[[10,45,18,45],[22,44,4.5,2]]}
+};
+function human(pl,o){
+ const k=pl.k||1,cw=Math.round(52*k),ch=Math.round(46*k),ax=Math.round(24*k);
+ const mx=v=>ax+Math.round((v-24)*k),my=v=>ch-Math.round((46-v)*k);
+ const b=o.bob||0,l=o.lean||0,[rd,rl,fd,fl]=o.legs||[0,0,0,0],tw=pl.tw||0,arm=o.arm||'side',drop=o.tool==='drop',x0=17+l;
+ return sprite(cw,ch,g=>{
+  const R=(x,y,w,h,c)=>{const a=mx(x),q=my(y);box(g,a,q,Math.max(1,mx(x+w)-a),Math.max(1,my(y+h)-q),c)};
+  const S=(x,y,w,h,p)=>{const a=mx(x),q=my(y);srect(g,a,q,Math.max(1,mx(x+w)-a),Math.max(1,my(y+h)-q),p)};
+  const E=(x,y,rx,ry,p)=>sell(g,mx(x),my(y),rx*k,ry*k,p);
+  const Ln=(a,q,c,d,col)=>{line(g,mx(a),my(q),mx(c),my(d),col);if(k>1.2)line(g,mx(a)+1,my(q),mx(c)+1,my(d),col)};
+  const tool=()=>{const t=TOOLS[pl.tool],p=t&&t[drop?'drop':arm];if(!p)return;const[s,hd]=p,dl=drop?0:l+tw,db=drop?0:b;Ln(s[0]+dl,s[1]+db,s[2]+dl,s[3]+db,pl.stick);
+   if(t.pan)E(hd[0]+dl,hd[1]+db,hd[2],hd[3],pl.toolC);else S(hd[0]+dl,hd[1]+db,hd[2],hd[3],pl.toolC)};
+  if(pl.tank){S(x0-6,19+b,6,15,pl.tankC);R(x0-5,19+b,1,15,pl.tankC[3]);R(x0-6,18+b,6,1,'#2a2c30')}
+  if(drop||arm==='back')tool();
+  S(19+l,21+b,3,10,pl.shirtD);
+  S(18+rd,34+b,5,Math.max(1,9-rl-b),pl.pantD);S(24+fd,34+b,5,Math.max(1,9-fl-b),pl.pant);
+  S(17+rd,43-rl,6,3,pl.shoe);S(24+fd,43-fl,6,3,pl.shoe);
+  S(x0,20+b,13+tw,15,pl.shirt);
+  if(pl.belly)E(x0+9+tw,28+b,4+tw*.6,5.5,pl.shirt);
+  if(pl.apron){S(x0+6,23+b,7+(tw>>1),12,pl.apron);R(x0+6,20+b,1,3,pl.apron[0]);R(x0+12+(tw>>1),20+b,1,3,pl.apron[0])}
+  if(pl.vest){S(x0,21+b,6,11,pl.vest);S(x0+9+tw,21+b,4,11,pl.vest);R(x0+6,25+b,4,1,'#e0b84a')}
+  if(pl.tie){R(x0+8+(tw>>1),21+b,2,9,'#b8433a');R(x0+8+(tw>>1),21+b,2,1,'#e06a5a')}
+  if(pl.scarf)R(x0+4,20+b,7+(tw>>1),2,'#b8433a');
+  if(pl.buttons)for(const[bx,by]of[[8,24],[8,28],[11,24],[11,28]])R(x0+bx+(tw>>1),by+b,1,1,pl.shirt[0]);
+  if(pl.belt){R(x0,33+b,13+tw,1,pl.belt);R(x0+7+(tw>>1),33+b,2,1,'#c9a040')}
+  if(pl.collar)R(x0+5+(tw>>1),20+b,3,2,pl.collar);
+  if(pl.badge){R(x0+2,23+b,3,2,'#e8e0c8');R(x0+2,23+b,1,2,pl.stripe||'#a9483e')}
+  if(pl.apron){R(x0+7,29+b,5,1,pl.apron[0]);R(x0+10,25+b,1,1,'#8a5a3a');R(x0+8,31+b,1,1,'#8a5a3a')}
+  if(pl.stains)for(const[sx,sy]of[[3,26],[10,30],[6,23],[11,24]])R(x0+sx+(tw>>1),sy+b,1+(sx&1),1,'#9a7a4a');
+  if(pl.chain)for(const[cx,cy]of[[2,26],[3,27],[4,28],[5,28],[6,27]])R(x0+cx,cy+b,1,1,'#e0b84a');
+  if(pl.hairT==='bun'){R(16+l,10+b,4,4,pl.hair);R(17+l,11+b,2,1,pl.hair2||pl.hair)}
+  S(19+l,9+b,10,11,pl.skin);
+  const ht0=pl.hairT||'short';
+  if(ht0==='bald'){R(19+l,12+b,1,4,pl.hair);R(23+l,10+b,3,1,pl.skin[3])}
+  else{R(19+l,9+b,2,ht0==='bun'?9:8,pl.hair);R(19+l,9+b,10,1,pl.hair);if(ht0==='curly'){R(19+l,8+b,10,2,pl.hair);for(let i=0;i<10;i+=2)R(19+l+i,8+b,1,1,pl.hair2||pl.hair)}}
+  R(22+l,13+b,2,3,pl.skin[0]);R(22+l,14+b,1,1,pl.skin[1]);
+  R(27+l,16+b,1,1,rgb(mix(hex(pl.skin[2]),[205,80,70],.4)));
+  if(pl.beard){R(23+l,17+b,6,3,pl.hair);R(22+l,15+b,1,3,pl.hair);R(25+l,17+b,3,1,'#4a2620')}
+  const e=o.exp||'n',ink='#1a120e';
+  if(e==='x'){R(25+l,12+b,1,1,ink);R(27+l,12+b,1,1,ink);R(26+l,13+b,1,1,ink);R(25+l,14+b,1,1,ink);R(27+l,14+b,1,1,ink);R(25+l,17+b,3,1,ink)}
+  else if(e==='shut'){R(25+l,14+b,3,1,ink);R(25+l,17+b,2,1,'#4a2620')}
+  else{R(25+l,13+b,1,2,'#e9e1cf');R(26+l,13+b,1,2,ink);if(pl.glasses){R(24+l,12+b,4,1,'#3a3c42');R(22+l,12+b,2,1,'#3a3c42');R(24+l,15+b,4,1,'#5a5c62')}if(e==='angry'){R(25+l,11+b,1,1,pl.hair);R(26+l,12+b,2,1,pl.hair)}else R(25+l,12+b,3,1,pl.hair);
+   if(e==='open'||e==='angry')R(26+l,17+b,2,2,'#2a1210');else R(26+l,17+b,2,1,'#4a2620')}
+  R(29+l,14+b,1,2,pl.skin[1]);
+  if(pl.stache)R(25+l,16+b,4,1,pl.hair);
+  if(pl.mask){R(23+l,15+b,7,4,'#3a3d42');R(23+l,15+b,7,1,'#5a5d62');R(29+l,16+b,2,3,'#6a6d72');R(30+l,17+b,1,1,'#2a2c30');
+   R(24+l,12+b,6,3,'#2a2c30');R(25+l,13+b,4,1,e==='x'?'#e05a48':'#8ad0c0')}
+  const ht=pl.hatT;
+  if(ht==='cap'){S(18+l,5+b,12,4,pl.hat);R(18+l,7+b,12,1,pl.stripe);S(19+l,3+b,10,2,pl.hat)}
+  else if(ht==='toque'){S(19+l,6+b,10,4,pl.hat);E(24+l,3.6+b,6,3.6,pl.hat)}
+  else if(ht==='visor'){S(19+l,5+b,10,4,pl.hat);R(28+l,8+b,5,1,pl.hat[0]);R(19+l,7+b,10,1,pl.stripe)}
+  else if(ht==='scarf'){S(18+l,6+b,12,5,pl.hat);R(16+l,9+b,3,2,pl.hat[1]);R(15+l,11+b,2,2,pl.hat[0]);for(let i=0;i<12;i+=3)R(19+l+i,7+b,1,1,pl.hat[3]||pl.hat[2])}
+  else if(ht==='hood'){S(17+l,5+b,13,6,pl.hat);R(17+l,11+b,3,6,pl.hat[1]);R(28+l,9+b,4,1,pl.hat[0])}
+  else if(ht==='bowler'){S(17+l,7+b,14,2,pl.hat);E(24+l,5+b,5,3.4,pl.hat);R(19+l,6+b,10,1,pl.stripe)}
+  for(const[a,q,w,h,hand]of ARMS[arm])S(a+l+tw,q+b,w,h,hand?pl.skin:pl.shirt);
+  if(!(drop||arm==='back'))tool();
+ },g=>{if(pl.hatT==='cap'){g.fillStyle='#fff1c8';g.fillRect(mx(30+l),my(6+b),2,2)}})}
+function mkSet(pl,poses){const s={_ax:Math.round(24*(pl.k||1))};for(const n in poses){const c=human(pl,poses[n]);s[n]=[c,flipC(c)]}return s}
+const dk=p=>p.map(c=>rgb(mix(hex(c),[0,0,0],.3)));
+const SK_L=['#7a4e3a','#c28a6a','#e3b08c','#f3cfac'],SK_D=['#2e1c14','#55352a','#7a4f3b','#9a6a4f'];
+const BASE={skin:SK,hair:'#2a1e17',shoe:['#0e0c0a','#1c1915','#36312a'],stick:'#6b5233',pant:['#181b20','#272c34','#373e48'],pantD:['#121418','#1d2127','#2a2f37']};
+// the night crew: same uniform, three different people
+const LOOKS=[{skin:SK_L,hair:'#5a3a22',hairT:'short'},{skin:SK,hair:'#1a1210',hair2:'#3a2a20',hairT:'bun'},{skin:SK_D,hair:'#141010',hairT:'short',beard:1}];
+const WPAL=[['#232d27','#37463c','#506355'],['#33283a','#4c3c55','#68557a'],['#22303b','#354a59','#4d6677']].map((sh,i)=>({...BASE,...LOOKS[i],shirt:sh,shirtD:dk(sh),apron:['#7a7055','#b0a682','#d4caa8'],hat:['#9a927a','#d2c9ab','#ede6d0'],stripe:'#a9483e',hatT:'cap',tool:'broom',toolC:['#7a6435','#ab9356','#cfb676','#e2cf96'],belt:'#2a1f16',badge:1}));
+const CPAL={...BASE,skin:SK_D,hairT:'curly',hair2:'#2a2018',shirt:['#a19c8d','#d6d1c0','#efeadb'],shirtD:['#827d70','#a8a394','#c6c1b1'],pant:['#22201d','#34312c','#4a463f'],pantD:['#191714','#25231f','#35322c'],hat:['#b2ad9e','#e2ddcd','#f7f3e8'],hatT:'toque',tool:'spatula',toolC:['#6d6c66','#a3a29a','#cfcec6','#eeeee8'],scarf:1,buttons:1,stick:'#3a2a1c'};
+const BPAL=[
+ {...CPAL,k:1.4,tw:3,belly:1,skin:SK_L,hair:'#3a2618',hairT:'short',stache:1,stains:1},
+ {...BASE,k:1.4,tw:3,belly:1,shirt:['#25425e','#35608a','#4f80ad'],shirtD:dk(['#25425e','#35608a','#4f80ad']),hat:['#1d2a3a','#2c3f57','#3f5878'],hatT:'visor',stripe:'#d8b04a',tie:1,glasses:1,badge:1,tool:'broom',toolC:['#5f6266','#8d9095','#b5b8bc','#d6d8da'],stick:'#5a4630',belt:'#16120e'},
+ {...BASE,k:1.45,tw:4,belly:1,shirt:['#a99a7c','#d6c7a4','#ece0c2'],shirtD:dk(['#a99a7c','#d6c7a4','#ece0c2']),vest:['#4a1d1f','#6e2a2c','#923a3a'],hat:['#0e0d0f','#1d1b20','#33303a'],hatT:'bowler',stripe:'#8e2a2a',stache:1,chain:1,skin:SK_L,hair:'#1a1210',tool:'pan',toolC:['#18181a','#2e2e32','#4a4a50','#6a6a72'],stick:'#2a1c14'}
+];
+// La Frutera (market) and La Exterminadora (sewers) join the roster after Don Grasa
+BPAL.push(
+ {...BASE,k:1.4,tw:3,belly:1,skin:SK,hair:'#2a1810',hairT:'bun',shirt:['#7a2a3a','#a8404e','#cc6470'],shirtD:dk(['#7a2a3a','#a8404e','#cc6470']),apron:['#3a5a2a','#5a8a3a','#86b456'],
+  hat:['#a07a20','#d0a030','#ecc860','#fff0a0'],hatT:'scarf',tool:'tomato',toolC:['#7a1a12','#c43a2a','#ee6a4a','#ffb090'],stick:'#3a6a2a',stains:1},
+ {...BASE,k:1.4,tw:3,belly:0,skin:SK_L,hair:'#3a2a1a',shirt:['#5a6a2a','#7f9440','#a8bc60'],shirtD:dk(['#5a6a2a','#7f9440','#a8bc60']),pant:['#4a5822','#647834','#7f9440'],pantD:['#3a461a','#4e5e28','#647834'],
+  hat:['#4a5822','#647834','#86a048'],hatT:'hood',mask:1,tank:1,tankC:['#7a2a1a','#b8432a','#e06a3a','#ffb080'],tool:'sprayer',toolC:['#5a5c60','#8d9095','#b5b8bc','#d6d8da'],stick:'#3a3c40',belt:'#2a2216',badge:1,stripe:'#e0b84a'});
+const WPOSE={walk0:{legs:[-2,0,2,0]},walk1:{legs:[0,1,0,0],bob:-1},walk2:{legs:[2,0,-2,0]},walk3:{legs:[0,0,0,1],bob:-1},idle:{},alert:{arm:'up',exp:'open'},
+ run0:{legs:[-3,0,3,1],lean:1,arm:'fwd',exp:'angry'},run1:{legs:[0,2,0,0],lean:1,bob:-1,arm:'fwd',exp:'angry'},run2:{legs:[3,1,-3,0],lean:1,arm:'fwd',exp:'angry'},run3:{legs:[0,0,0,2],lean:1,bob:-1,arm:'fwd',exp:'angry'},
+ windup:{arm:'back',lean:-1,exp:'angry'},sweep:{arm:'low',lean:2,legs:[-2,0,3,0],exp:'open'},stun:{tool:'drop',exp:'x',bob:1}};
+const CPOSE={idle:{},wind:{arm:'back',lean:-1,exp:'angry'},throw:{arm:'fwd',lean:1,exp:'open'},stun:{tool:'drop',exp:'x',bob:1}};
+const BPOSE={idle0:{},idle1:{bob:1},wind:{arm:'back',lean:-1,exp:'angry',legs:[-1,0,2,0]},run0:{legs:[-3,0,3,1],lean:2,arm:'fwd',exp:'angry'},run1:{legs:[3,1,-3,0],lean:2,bob:-1,arm:'fwd',exp:'angry'},dizzy:{tool:'drop',exp:'x',bob:1},crouch:{bob:3,legs:[-2,0,2,0],exp:'angry',arm:'up'},air:{legs:[-1,3,1,3],arm:'up',exp:'open'},throw:{arm:'fwd',exp:'angry',lean:1},hurt:{exp:'shut',arm:'up',lean:-1},down:{bob:7,legs:[-3,0,4,0],exp:'x',tool:'drop'},call:{arm:'up',exp:'open',lean:-1},enrage:{arm:'up',exp:'angry',bob:-1,legs:[-2,0,2,0]}};
+const WSET=WPAL.map(p=>mkSet(p,WPOSE)),CSET=mkSet(CPAL,CPOSE),BSET=BPAL.map(p=>mkSet(p,BPOSE));
+
+/* ---------- El Gato: the rooftop boss, an orange tabby twice the rat's size (same 13 poses as the human bosses) ---------- */
+const CC={o:'#130e0b',fur:['#5a2a10','#a8561e','#e08a3a','#f5b870'],stripe:'#7a3812',bel:'#f0d8b0',nose:'#d66a6a',eye:'#c8e05a',pupil:'#0b0806',shine:'#fff4de',mouth:'#5a1a16'};
+const CW=80,CH=52,CAX=40;
+function catFrame(o){const[bx,by,brx,bry]=o.b,[hx,hy]=o.h;
+ return sprite(CW,CH,g=>{
+  const leg=([x0,y0,x1,y1],back)=>{const c=back?CC.fur[1]:CC.fur[2];for(let t=0;t<=1.001;t+=.08){const x=x0+(x1-x0)*t,y=y0+(y1-y0)*t;box(g,x-1.5,y,4,2,c)}box(g,x1-2,y1-1,5,2,CC.fur[3])};
+  // tail: a thick curve from the rump, bristled when angry
+  const[t0,t1,t2]=o.tail;for(let t=0;t<=1.001;t+=.04){const a=(1-t)*(1-t),b2=2*(1-t)*t,c=t*t,x=a*t0[0]+b2*t1[0]+c*t2[0],y=a*t0[1]+b2*t1[1]+c*t2[1],r=o.fur?3.2:2.3;
+   ell(g,x,y,r,r,t>.8?CC.fur[3]:(Math.floor(t*10)%3===0?CC.stripe:CC.fur[2]))}
+  leg(o.legs[2],1);leg(o.legs[3],1);
+  sell(g,bx,by,brx,bry,CC.fur);
+  for(let i=0;i<4;i++)box(g,Math.round(bx-brx*.5+i*brx*.32),Math.round(by-bry*.85),2,Math.round(bry*.8),CC.stripe); // tabby stripes
+  ell(g,bx+brx*.25,by+bry*.55,brx*.55,bry*.35,CC.bel);
+  if(o.fur)for(let i=0;i<7;i++)box(g,Math.round(bx-brx*.6+i*brx*.2),Math.round(by-bry-2+(i&1)),2,3,CC.fur[2]);
+  leg(o.legs[0]);leg(o.legs[1]);
+  sell(g,(bx+brx*.65+hx)/2,(by-bry*.2+hy)/2+1,6,6.5,CC.fur); // neck, so a raised head stays attached
+  // head: round, ears up or pinned back, muzzle, eyes
+  const back=o.ear==='back';
+  for(const ex of[-4,3]){if(back){ell(g,hx+ex-2,hy-6,4,2,CC.fur[1])}else{for(let k=0;k<6;k++)box(g,hx+ex-3+k*.5,hy-11+k,6-k,1,CC.fur[2]);box(g,hx+ex-1,hy-9,2,3,CC.nose)}}
+  sell(g,hx,hy,8.5,7.5,CC.fur);
+  box(g,hx-5,hy-6,1,3,CC.stripe);box(g,hx-1,hy-7,2,3,CC.stripe);box(g,hx+3,hy-6,1,3,CC.stripe);
+  ell(g,hx+5,hy+3,4.5,3.2,CC.bel);
+  box(g,hx+8,hy+1,2,2,CC.nose);
+  const ey=hy-1,exs=[hx+1,hx+5];
+  for(const ex of exs){
+   if(o.eye==='x'){box(g,ex-1,ey-1,1,1,CC.pupil);box(g,ex+1,ey-1,1,1,CC.pupil);box(g,ex,ey,1,1,CC.pupil);box(g,ex-1,ey+1,1,1,CC.pupil);box(g,ex+1,ey+1,1,1,CC.pupil)}
+   else if(o.eye==='shut')box(g,ex-1,ey,3,1,CC.pupil);
+   else{box(g,ex-1,ey-1,3,3,CC.eye);box(g,ex,ey-1,1,3,CC.pupil);box(g,ex-1,ey-1,1,1,CC.shine);if(o.eye==='angry')box(g,ex-1,ey-2,3,1,CC.fur[0])}}
+  if(o.mouth){box(g,hx+5,hy+4,4,3,CC.mouth);box(g,hx+5,hy+4,1,1,'#fff');box(g,hx+8,hy+4,1,1,'#fff')}
+ },g=>{const wx=Math.round(hx+9),wy=Math.round(hy+3);g.fillStyle='#efe6d0';for(let i=1;i<6;i++){g.fillRect(wx+i,wy-1-(i>>1),1,1);g.fillRect(wx+i,wy+1+(i>>2),1,1)}},CC.o)}
+const G0=49; // the ground line inside the frame
+const CAT={
+ idle0:{b:[38,35,17,8],h:[58,26],legs:[[52,39,52,G0],[47,39,47,G0],[27,39,26,G0],[31,39,31,G0]],tail:[[21,33],[8,24],[13,8]]},
+ idle1:{b:[38,35.5,17,7.6],h:[58,26.5],legs:[[52,39,52,G0],[47,39,47,G0],[27,39,26,G0],[31,39,31,G0]],tail:[[21,33],[7,22],[15,9]]},
+ wind:{b:[38,39,17,7],h:[58,34],ear:'back',eye:'angry',legs:[[53,42,55,G0],[48,42,49,G0],[26,42,23,G0],[31,42,29,G0]],tail:[[21,37],[10,38],[4,32]]},
+ run0:{b:[38,32,20,7],h:[63,28],ear:'back',eye:'angry',legs:[[56,35,68,44],[52,36,61,G0],[22,35,9,44],[27,36,17,G0]],tail:[[18,30],[8,28],[2,24]]},
+ run1:{b:[38,31,16,9],h:[57,26],ear:'back',eye:'angry',legs:[[48,37,43,G0],[52,37,48,G0],[30,37,36,G0],[26,37,33,G0]],tail:[[22,28],[12,18],[6,22]]},
+ dizzy:{b:[36,37,11,12],h:[42,20],eye:'x',legs:[[40,43,40,G0],[44,43,44,G0],[30,44,26,G0],[34,44,32,G0]],tail:[[27,47],[34,51],[46,48]]},
+ crouch:{b:[38,41,18,6],h:[58,37],ear:'back',eye:'angry',legs:[[52,43,56,G0],[47,43,50,G0],[26,43,22,G0],[31,43,28,G0]],tail:[[20,40],[10,42],[5,38]]},
+ air:{b:[40,24,21,7],h:[63,18],ear:'back',eye:'angry',legs:[[56,26,70,22],[52,27,66,28],[22,27,9,33],[26,28,12,37]],tail:[[19,23],[9,22],[2,21]]},
+ throw:{b:[34,33,14,10],h:[50,19],eye:'angry',mouth:1,legs:[[48,26,62,14],[44,38,46,G0],[26,40,24,G0],[30,40,30,G0]],tail:[[21,31],[10,20],[16,6]]},
+ hurt:{b:[34,35,16,8],h:[52,28],ear:'back',eye:'shut',mouth:1,legs:[[47,39,49,G0],[43,39,43,G0],[23,39,21,G0],[27,39,27,G0]],tail:[[18,33],[6,34],[3,26]]},
+ down:{b:[40,43,20,6],h:[62,42],ear:'back',eye:'x',legs:[[50,46,58,G0],[46,46,52,G0],[28,46,22,G0],[32,46,30,G0]],tail:[[20,45],[10,48],[2,47]]},
+ call:{b:[38,35,17,8],h:[59,22],mouth:1,legs:[[52,39,52,G0],[47,39,47,G0],[27,39,26,G0],[31,39,31,G0]],tail:[[21,33],[9,18],[16,5]]},
+ enrage:{b:[38,28,16,11],h:[57,26],ear:'back',eye:'angry',mouth:1,fur:1,legs:[[50,35,51,G0],[46,35,46,G0],[28,35,27,G0],[32,35,32,G0]],tail:[[22,24],[14,10],[18,2]]}
+};
+for(const k in CAT)CAT[k]=catFrame(CAT[k]);
+// ---------- export: sheets in SpriteMeta order (scripts/sprite_meta.gd) ----------
+const RAT_NAMES=['idle0','idle1','walk0','walk1','walk2','walk3','run0','run1','run2','run3','jump','fall','wall','squash','skid','hurt','eat'];
+const W_NAMES=['walk0','walk1','walk2','walk3','idle','alert','run0','run1','run2','run3','windup','sweep','stun'];
+const C_NAMES=['idle','wind','throw','stun'];
+const B_NAMES=['idle0','idle1','wind','run0','run1','dizzy','crouch','air','throw','hurt','down','call','enrage'];
+function strip(frames){const w=frames[0].width,h=frames[0].height,[c,g]=mkCv(w*frames.length,h);frames.forEach((f,i)=>g.drawImage(f,i*w,0));return c}
+function white(c){const[f,g]=mkCv(c.width,c.height);g.drawImage(c,0,0);g.globalCompositeOperation='source-in';g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);return f}
+function edge(c,ol){const o=hex(ol),[f,g]=mkCv(c.width,c.height),sd=c.getContext('2d').getImageData(0,0,c.width,c.height).data,d=g.createImageData(c.width,c.height);
+ for(let i=0;i<sd.length;i+=4)if(sd[i+3]===255&&sd[i]===o[0]&&sd[i+1]===o[1]&&sd[i+2]===o[2])d.data[i]=d.data[i+1]=d.data[i+2]=d.data[i+3]=255;g.putImageData(d,0,0);return f}
+window.exportSheets=()=>{const out={},put=(name,frames,ol='#130e0b')=>{const s=strip(frames);out[name]=s.toDataURL();out[name+'_w']=white(s).toDataURL();out[name+'_e']=edge(s,ol).toDataURL()};
+ put('rat',RAT_NAMES.map(n=>RF[n][0]),'#130e0b');
+ WSET.forEach((s,i)=>put('worker'+i,W_NAMES.map(n=>s[n][0])));
+ put('cook',C_NAMES.map(n=>CSET[n][0]));
+ BSET.forEach((s,i)=>put('boss'+i,B_NAMES.map(n=>s[n][0])));
+ put('boss5',B_NAMES.map(n=>CAT[n]));
+ return out};
+</script>

@@ -53,6 +53,7 @@ var belts: Array = []
 var crates: Array = []
 var pits: Array = []  # [{x0, x1}] open floor spans, in px
 var decals: Array = []
+var signs: Array = []  # tutorial signs: {x, t}
 var shots: Array = []
 var drops: Array = []
 var fires: Array = []
@@ -129,6 +130,7 @@ func load_level(n_: int, s: int) -> void:
 			"gate": gates.append({"tx": o.x, "x": px, "top": o.top, "need": o.need, "boss": o.get("boss", false), "open": false, "a": 0.0, "bump": -999})
 			"agate": agate = {"tx": o.x, "x": px, "top": o.top, "open": true, "a": 1.0}
 			"end": end_x = px
+			"sign": signs.append({"x": px + 6, "t": o.t})
 			"boss": boss_def = o
 	for y in h:
 		for x in w:

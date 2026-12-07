@@ -24,7 +24,8 @@ const page = await browser.newPage();
 const errs = []; page.on('pageerror', e => errs.push(e.message));
 await page.goto('file://' + path.join(here, 'compose.html'));
 const sr = await page.evaluate(() => window.SR);
-for (const name of await page.evaluate(() => window.TRACK_NAMES)) {
+const only = process.env.ONLY ? process.env.ONLY.split(',') : null;  // ONLY=a,b renders just those tracks (and no effects)
+for (const name of (await page.evaluate(() => window.TRACK_NAMES)).filter(n => !only || only.includes(n))) {
   const base = await page.evaluate(n => window.renderStem(n, 'base'), name);
   const top = await page.evaluate(n => window.renderStem(n, 'top'), name);
   const k = 0.85 / Math.max(1e-6, peak(base.map((v, i) => v + top[i])));  // one gain for both stems keeps their balance
@@ -32,7 +33,7 @@ for (const name of await page.evaluate(() => window.TRACK_NAMES)) {
   fs.writeFileSync(path.join(root, 'assets/music', `${name}_top.wav`), wav(top.map(v => v * k), sr));
   console.log(name, (base.length / sr).toFixed(1) + 's', 'gain', k.toFixed(2));
 }
-for (const name of await page.evaluate(() => window.FX_NAMES)) {
+for (const name of only ? [] : await page.evaluate(() => window.FX_NAMES)) {
   let f = await page.evaluate(n => window.renderFx(n), name);
   let end = f.length; while (end > 1 && Math.abs(f[end - 1]) < 1e-4) end--;
   f = f.slice(0, Math.max(end, 200));

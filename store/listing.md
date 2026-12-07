@@ -18,7 +18,7 @@ La cocina cerró y las hamburguesas siguen ahí. Corre, trepa y escóndete en la
 
 La cocina de Don Grasa cerró por hoy. Las luces se apagan, el turno de noche hace su ronda… y las hamburguesas siguen ahí.
 
-Eres una rata con hambre. Cruza la cocina, el almacén y el callejón, cómete todo lo que puedas y no dejes que te atrapen.
+Eres una rata con hambre. Cruza la cocina, el almacén, el callejón, el mercado, las alcantarillas y la azotea, cómete todo lo que puedas y no dejes que te atrapen.
 
 COME
 Cada puerta pide su cuota de hamburguesas. Encadena bocados para subir la racha hasta x5 y multiplicar tus puntos.
@@ -29,14 +29,14 @@ Las linternas de los empleados te buscan. Quédate en la sombra: el ojo del marc
 PISA, TREPA Y ROMPE
 Salta encima de los enemigos para aturdirlos, sube por las paredes y cae fuerte sobre las cajas: a veces esconden comida.
 
-TRES JEFES
-Cada cinco niveles te espera un jefe: el Chef Grasiento, El Encargado y Don Grasa. Esquiva sus ataques y salta encima cuando estén mareados.
+SEIS JEFES
+Cada cinco niveles te espera un jefe: el Chef Grasiento, El Encargado, Don Grasa, La Frutera, La Exterminadora y El Gato. Esquiva sus ataques y salta encima cuando estén mareados.
 
 RETO DE HOY
 Cada día hay un reto con los mismos niveles para todos. Vuelve mañana por uno nuevo.
 
 HECHO PARA EL TELÉFONO
-- Controles táctiles con los dos pulgares: desliza para moverte, toca para saltar.
+- Controles táctiles con los dos pulgares: desliza para moverte, toca para saltar. Un tutorial te enseña todo en el primer turno.
 - Pixel art con luces y sombras, música propia y vibración.
 - Se juega sin internet, sin anuncios y sin cuentas.
 
