@@ -396,6 +396,18 @@ func vibe(ms: int) -> void:
 		Input.vibrate_handheld(ms)
 
 
+## Web build only: calls the online ranking in web/public/rata.js. Other platforms stay offline.
+## A call that can open the ranking dialog drops held keys and touches: the dialog takes focus and swallows their release.
+func web_call(js: String, opens_dialog := false) -> void:
+	if not OS.has_feature("web"):
+		return
+	if opens_dialog:
+		K.clear()
+		TP.stick = null
+		TP.jump = null
+	JavaScriptBridge.eval("window.rata && rata." + js)
+
+
 # ---------------------------------------------------------------- input
 
 func _input(e: InputEvent) -> void:
@@ -1787,6 +1799,7 @@ func start_run(is_daily := false) -> void:
 	daily_key = today_key()
 	run_seed = hash("rata-glotona-" + daily_key) if daily else randi()
 	begin(1 if daily or seen.has("tutorial") else 0)  # a new player starts with the tutorial
+	web_call("run(%s, '%s')" % [daily, daily_key])
 
 
 ## Level bonus, time bonus (faster than 90 s) and a clean-sweep bonus; the breakdown shows during the transition.
@@ -1822,6 +1835,7 @@ func game_over() -> void:
 	if new_daily:
 		daily_best = score
 	save()
+	web_call("over(%d, %d)" % [score, lv.n], true)
 
 
 func pause_game() -> void:
@@ -1907,7 +1921,7 @@ func menu_buttons() -> Array:
 	match state:
 		"title":
 			return [{"id": "play", "label": "Jugar", "x": c - 154, "y": 98, "w": 150, "h": 36, "pri": true}, {"id": "daily", "label": "Reto de hoy", "x": c + 4, "y": 98, "w": 150, "h": 36, "alt": true}] \
-				+ _row([{"id": "howto", "label": "Cómo se juega", "w": 120}, {"id": "settings", "label": "Ajustes", "w": 100}], 152)
+				+ _row([{"id": "howto", "label": "Cómo se juega", "w": 120}, {"id": "settings", "label": "Ajustes", "w": 100}] + ([{"id": "board", "label": "Ranking", "w": 90}] if OS.has_feature("web") else []), 152)
 		"settings":
 			var items: Array = [{"id": "music", "label": "Música: " + pct(music_vol), "x": c - 75, "y": 70, "w": 150, "h": 36}, {"id": "fx", "label": "Efectos: " + pct(sfx_vol), "x": c - 75, "y": 112, "w": 150, "h": 36}]
 			if DisplayServer.is_touchscreen_available():
@@ -1919,6 +1933,8 @@ func menu_buttons() -> Array:
 			return [{"id": "resume", "label": "Seguir", "x": c - 75, "y": 110, "w": 150, "h": 36, "pri": true}] + _row([{"id": "settings", "label": "Ajustes", "w": 100}, {"id": "menu", "label": "Salir al menú", "w": 120}], 154)
 		"over":
 			if over_t > 50:
+				if OS.has_feature("web"):
+					return [{"id": "again", "label": "Otra vez", "x": c - 75, "y": 156, "w": 150, "h": 36, "pri": true}] + _row([{"id": "menu", "label": "Menú", "w": 100}, {"id": "board", "label": "Ranking", "w": 100}], 200)
 				return [{"id": "again", "label": "Otra vez", "x": c - 75, "y": 156, "w": 150, "h": 36, "pri": true}, {"id": "menu", "label": "Menú", "x": c - 50, "y": 200, "w": 100, "h": 36}]
 	return []
 
@@ -1977,6 +1993,7 @@ func activate(id: String) -> void:
 			state = "title"
 			MENU.sel = 1
 		"sound": toggle_mute()
+		"board": web_call("board(%s)" % daily, true)
 		"resume": state = "play"
 		"menu": to_title()
 
