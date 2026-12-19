@@ -4,6 +4,8 @@ Juego de plataformas en pixel art para iPhone, hecho con Godot 4.7. Eres una rat
 
 ![Racha de hamburguesas](store/screenshots/iphone-6.9/1-racha.png)
 
+**Juega en el navegador:** https://rata-glotona.onilabs-dev.workers.dev
+
 Tráiler: [16:9](trailer/renders/rata-glotona-trailer-16x9.mp4) y [9:16](trailer/renders/rata-glotona-trailer-9x16.mp4).
 
 ## El juego
@@ -16,6 +18,7 @@ Tráiler: [16:9](trailer/renders/rata-glotona-trailer-16x9.mp4) y [9:16](trailer
 - **Reto de hoy:** cada día hay un reto con los mismos niveles para todos.
 - **Tutorial:** el nivel 0 enseña los controles en el primer turno.
 - Funciona sin internet, sin anuncios y sin cuentas. El récord y los ajustes se guardan solo en el teléfono (`user://save.cfg`).
+- **Versión web con ranking:** se juega en el navegador del ordenador, el móvil o la tableta, con un ranking en línea de todos los tiempos y del reto de hoy. La versión de iPhone sigue sin conexión.
 
 ## Cómo jugar
 
@@ -45,6 +48,23 @@ godot --headless --path . -s tests/smoke_test.gd   # reglas del juego, sin venta
 godot --path . -s tests/touch_test.gd              # controles táctiles, abre una ventana
 ```
 
+## Versión web
+
+La carpeta `web/` publica el juego en Cloudflare: un Worker sirve la exportación web de Godot y la API del ranking, que guarda las puntuaciones en D1. Necesitas Godot 4.7 con las plantillas de exportación web y Node 22 o posterior.
+
+```sh
+cd web
+npm install
+npm run export   # exporta el juego a web/public/ y comprime el motor
+npm run dev      # servidor local con la API y una base D1 local
+npm test         # pruebas de la API del ranking
+npm run deploy   # publica en Cloudflare con cf
+```
+
+- El motor (`index.wasm`, 39 MB) se sube comprimido como `index.wasm.gz` porque Workers no acepta archivos de más de 25 MiB; el Worker lo sirve con `Content-Encoding: gzip`.
+- El juego llama al ranking desde `web_call()` en `godot/scripts/main.gd`; la interfaz del ranking está en `web/public/rata.js` y la API en `web/src/index.ts`.
+- La API rechaza puntuaciones imposibles para el nivel alcanzado o el tiempo jugado, partidas repetidas y nombres ofensivos, y limita las peticiones por IP. No impide del todo las trampas, porque el juego corre en el navegador.
+
 ## Exportar a iOS
 
 El preset de iOS está en `godot/export_presets.cfg` y exporta solo el proyecto de Xcode (`build/ios/`). Antes de exportar, cambia estos dos valores provisionales:
@@ -63,6 +83,7 @@ godot/            el juego (Godot 4.7, renderizador Compatibility, 480×270 esca
   tools/          capturas, icono, medición de rendimiento y grabación del tráiler
 store/            ficha de la App Store y capturas de iPhone de 6,9"
 trailer/          tráiler en HyperFrames (HTML renderizado a vídeo), 16:9 y 9:16
+web/              versión web en Cloudflare: Worker, API del ranking (D1) e interfaz del ranking
 index.html        prototipo original en HTML, se abre directamente en el navegador
 ```
 
