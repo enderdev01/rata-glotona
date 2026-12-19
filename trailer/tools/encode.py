@@ -22,6 +22,14 @@ def run(cmd):
 def encode(shot):
     src = os.path.join(RAW, shot)
     frames = sorted(f for f in os.listdir(src) if f.endswith(".png"))
+    # a capture can freeze for no game reason (the window got paused): hitstops last at most a few frames
+    prev, same, worst = None, 0, 0
+    for f in frames:
+        b = Image.open(os.path.join(src, f)).tobytes()
+        same = same + 1 if b == prev else 0
+        worst, prev = max(worst, same), b
+    if worst > 10:
+        print(f"WARNING {shot}: {worst + 1} identical frames in a row, the capture froze: record it again")
     wav = os.path.join(src, "f.wav")
     common = ["-c:v", "libx264", "-preset", "slow", "-crf", "14", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", "-shortest"]
     run(["ffmpeg", "-y", "-framerate", "30", "-i", os.path.join(src, "f%08d.png"), "-i", wav, "-vf", "scale=1920:1080:flags=neighbor"] + common + [os.path.join(ROOT, "assets", "h", shot + ".mp4")])

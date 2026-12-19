@@ -1,4 +1,4 @@
-"""Builds the Rata Glotona trailer (v2, launch-trailer grammar) for both projects from one bar-locked timeline:
+"""Builds the Rata Glotona trailer (v4: launch-trailer grammar, six worlds, six bosses) for both projects from one bar-locked timeline:
 music bed, effects bed, and every HyperFrames scene for 16:9 (./) and 9:16 (./vertical).
 
 Run: python3 tools/build.py   (then `npx hyperframes check`, render, and tools/finish.py)
@@ -21,14 +21,20 @@ VERBS = [("COME", "bite", 0.3, "k"), ("ESCÓNDETE", "tension", 0.5, "r"), ("PISA
 STREAK = K0 + 6 * KBAR
 WORLDS = K0 + 7 * KBAR
 B0 = K0 + 10 * KBAR                # 31.006 boss theme
-BFIGHT = B0 + 2 * BBAR
-C0 = B0 + 6 * BBAR                 # 41.006 title theme again
+BCLIPS = B0 + 3 * BBAR             # after the rule card and the roster: three new bosses at work
+BKO = B0 + 7 * BBAR                # 42.673 El Gato goes down on a downbeat
+C0 = B0 + 8 * BBAR                 # 44.339 title theme again
 FEAT = C0 + TBAR
 END = C0 + 2 * TBAR
-TOTAL = C0 + 4 * TBAR              # 51.673
-WORLD_LIST = [("LA COCINA", "Turno de noche", "wcocina", 0.2), ("EL ALMACÉN", "Harina y ratoneras", "walmacen", 0.2),
-              ("EL CALLEJÓN", "Lluvia y papas fritas", "claim", 0.2)]
-BOSSES = [("CHEF GRASIENTO", "boss0", 73, 64), ("EL ENCARGADO", "boss1", 73, 64), ("DON GRASA", "boss2", 75, 67)]
+TOTAL = C0 + 4 * TBAR              # 55.006
+WB = 2 * KB                        # each world gets half a bar
+WORLD_LIST = [("LA COCINA", "wcocina"), ("EL ALMACÉN", "walmacen"), ("EL CALLEJÓN", "wcallejon"),
+              ("EL MERCADO", "wmercado"), ("LAS ALCANTARILLAS", "walcant"), ("LA AZOTEA", "wazotea")]
+BOSSES = [("CHEF GRASIENTO", "boss0", 73, 64), ("EL ENCARGADO", "boss1", 73, 64), ("DON GRASA", "boss2", 75, 67),
+          ("LA FRUTERA", "boss3", 73, 64), ("LA EXTERMINADORA", "boss4", 73, 64), ("EL GATO", "boss5", 80, 52)]
+# the three new bosses at work: (name, level, clip, media start, start, end); El Gato's K.O. lands on BKO
+BOSS_CLIPS = [("LA FRUTERA", 20, "bfrutera", 0.45, BCLIPS, BCLIPS + BBAR), ("LA EXTERMINADORA", 25, "bexterm", 0.7, BCLIPS + BBAR, BCLIPS + 2 * BBAR),
+              ("EL GATO", 30, "bgato", 0.05, BCLIPS + 2 * BBAR, C0)]
 
 
 def r3(x):
@@ -68,7 +74,7 @@ def music_bed():
     kit = np.concatenate([kit, kit])
     place(bed, seg(kit, 0, 10 * KBAR), K0)
     boss = st["boss_base"] + st["boss_top"]
-    place(bed, seg(boss, 0, 6 * BBAR), B0)
+    place(bed, seg(boss, 0, 8 * BBAR), B0)
     place(bed, seg(st["title_base"] + st["title_top"], 0, 4 * TBAR), C0)
     n0, n1 = int((TOTAL - 1.8) * SR), int(TOTAL * SR)
     bed[n0:n1] *= np.linspace(1, 0, n1 - n0); bed[n1:] = 0
@@ -108,11 +114,14 @@ def sfx_bed():
         place(bed, [whoosh, dash][i % 2], K0 + i * KBAR + KB - 0.06, 0.35)
     for k in range(4):
         place(bed, combo, STREAK + k * KB + f, 0.6)
-    for k in range(3):
-        place(bed, [whoosh, dash, whoosh][k], WORLDS + k * KBAR - 0.05, 0.45)
+    for k in range(len(WORLD_LIST)):
+        place(bed, [whoosh, dash][k % 2], WORLDS + k * WB - 0.05, 0.4)
     place(bed, roar, B0 + f, 0.6); place(bed, stomp, B0 + BB + f, 0.6)
-    for k in range(3):
+    for k in range(len(BOSSES)):
         place(bed, slam, B0 + BBAR + k * BB + f, 0.65)
+    place(bed, crash, B0 + BBAR + 5 * BB + f, 0.5)
+    for k in range(3):
+        place(bed, [whoosh, dash, whoosh][k], BCLIPS + k * BBAR - 0.05, 0.45)
     place(bed, whoosh, C0 - 0.05, 0.5)
     place(bed, stomp, FEAT + f, 0.7); place(bed, stomp, FEAT + 2 * TB + f, 0.7)
     place(bed, slam, END + 0.5 + f, 0.9); place(bed, ui, END + 1.3 + f, 0.8)
@@ -181,6 +190,18 @@ def typed(sel, t, n, dt):
     return f'      tl.fromTo("{sel}", {{ clipPath: "inset(0 100% 0 0)" }}, {{ clipPath: "inset(0 0% 0 0)", duration: {r3(n * dt)}, ease: "steps({n})" }}, {r3(t)});'
 
 
+def plate(F, id_, t, dur, name, sub, top):
+    """A world or boss name plate: the name big, a short tag under it in the game's pale gold."""
+    P = F.p
+    nsz = fit(name, F.maxw, 110 if F.v else 130)
+    ssz = 38 if F.v else 46
+    al = "left: 0; width: 100%; text-align: center;" if F.v else "left: 160px;"
+    return f'''    <div id="{P}{id_}" class="clip ov" data-start="{r3(t)}" data-duration="{r3(dur)}" style="position: absolute; top: {top}px; {al}">
+      <div><span id="{P}{id_}n" class="t" style="font-size: {nsz}px">{name}</span></div>
+      <div style="margin-top: 14px"><span id="{P}{id_}s" class="t" style="font-size: {ssz}px; color: #d8c49a">{sub}</span></div>
+    </div>'''
+
+
 def build(F):
     P, W, H = F.p, F.W, F.H
     out = {}
@@ -233,18 +254,11 @@ def build(F):
     out["streak"] = (STREAK, KBAR, scene(F, "streak", KBAR, "\n".join(body), "", "\n".join(tl)))
     # 5. worlds: a name plate per world
     body, tl = [], []
-    for k, (name, sub, _, _) in enumerate(WORLD_LIST):
-        t = k * KBAR
-        nsz = fit(name, F.maxw, 110 if F.v else 130)
-        ssz = 38 if F.v else 46
-        top = 300 if F.v else 700
-        al = "left: 0; width: 100%; text-align: center;" if F.v else "left: 160px;"
-        body.append(f'''    <div id="{P}w{k}" class="clip ov" data-start="{r3(t)}" data-duration="{r3(KBAR)}" style="position: absolute; top: {top}px; {al}">
-      <div><span id="{P}w{k}n" class="t" style="font-size: {nsz}px">{name}</span></div>
-      <div style="margin-top: 14px"><span id="{P}w{k}s" class="t" style="font-size: {ssz}px; color: #d8c49a">{sub}</span></div>
-    </div>''')
-        tl.append(typed(f"#{P}w{k}n", t + 0.05, len(name), 0.022))
-        tl.append(typed(f"#{P}w{k}s", t + 0.35, len(sub), 0.012))
+    for k, (name, _) in enumerate(WORLD_LIST):
+        t = k * WB
+        sub = f"{k + 1}/{len(WORLD_LIST)}"
+        body.append(plate(F, f"w{k}", t, WB, name, sub, 300 if F.v else 700))
+        tl += [typed(f"#{P}w{k}n", t + 0.03, len(name), 0.014), typed(f"#{P}w{k}s", t + 0.2, len(sub), 0.03)]
     out["worlds"] = (WORLDS, 3 * KBAR, scene(F, "worlds", 3 * KBAR, "\n".join(body), "", "\n".join(tl)))
     # 6. bosses: the rule, then the three of them on the beats
     s1 = fit("NIVELES", 540, 170) if F.v else fit("CADA 5 NIVELES", F.maxw, 190)
@@ -256,9 +270,9 @@ def build(F):
     tl = [push(f"#{P}bc .line", 0, BBAR), stamp(f"#{P}bc1", 0), f'      tl.fromTo("#{P}bc2", {{ opacity: 0 }}, {{ opacity: 1, duration: 0.001 }}, {r3(BB)});', stamp(f"#{P}bc2", BB)]
     for k, (name, spr, fw, fh) in enumerate(BOSSES):
         t = BBAR + k * BB
-        dur = BB if k < 2 else 2 * BB
-        sc = 6 if F.v else 6
-        nsz = fit(max(name.split(" "), key=len), 540, 130) if F.v else fit(name, F.maxw, 130)
+        dur = BB if k < len(BOSSES) - 1 else 3 * BB  # the roster ends on El Gato, held for the rest of the bar
+        sc = 6
+        nsz = fit(max(name.split(" "), key=len), F.maxw, 130) if F.v else fit(name, F.maxw, 130)
         shown = name.replace(" ", "<br>") if F.v else name
         body.append(f'''    <div id="{P}bp{k}" class="clip card r" data-start="{r3(t)}" data-duration="{r3(dur)}">
       <div id="{P}bp{k}s" style="position: absolute; left: {(W - fw * sc) // 2}px; top: {F.mid - fh * sc + 40}px; width: {fw * sc}px; height: {fh * sc}px; background: url('assets/sprites/{spr}.png') 0 0 / {fw * sc * 13}px {fh * sc}px no-repeat; image-rendering: pixelated"></div>
@@ -267,7 +281,18 @@ def build(F):
         tl.append(push(f"#{P}bp{k} .line", t, dur, 1.05))
         tl.append(stamp(f"#{P}bp{k}t", t))
         tl.append(f'      tl.fromTo("#{P}bp{k}s", {{ y: 60 }}, {{ y: 0, duration: 0.1, ease: "steps(3)" }}, {r3(t)});')
-    out["bosses"] = (B0, 2 * BBAR, scene(F, "bosses", 2 * BBAR, "\n".join(body), "", "\n".join(tl)))
+        if dur > BB:  # the held card breathes: idle0/idle1 on the beats
+            for j in range(1, round(dur / BB)):
+                tl.append(f'      tl.set("#{P}bp{k}s", {{ backgroundPosition: "{-fw * sc * (j % 2)}px 0px" }}, {r3(t + j * BB)});')
+    out["bosses"] = (B0, 3 * BBAR, scene(F, "bosses", 3 * BBAR, "\n".join(body), "", "\n".join(tl)))
+    # 6b. name plates over the three new bosses at work (the HUD is up in these shots: plates sit under it)
+    body, tl = [], []
+    for k, (name, lvl, _, _, a, b) in enumerate(BOSS_CLIPS):
+        t = a - BCLIPS
+        sub = f"NIVEL {lvl}"
+        body.append(plate(F, f"bk{k}", t, min(b - a, BBAR), name, sub, 330 if F.v else 190))
+        tl += [typed(f"#{P}bk{k}n", t + 0.05, len(name), 0.016), typed(f"#{P}bk{k}s", t + 0.3, len(sub), 0.02)]
+    out["bossplates"] = (BCLIPS, C0 - BCLIPS, scene(F, "bossplates", C0 - BCLIPS, "\n".join(body), "", "\n".join(tl)))
     # 7. claim over the alley run, words on half-beats
     rows = ["¿HASTA QUÉ", "NIVEL LLEGAS?"] if F.v else ["¿HASTA QUÉ NIVEL LLEGAS?"]
     csz = min(fit(r, F.maxw, 150) for r in rows)
@@ -321,12 +346,13 @@ def root_html(F, scenes):
         t = K0 + i * KBAR + KB
         clips.append((clip, t, t + 3 * KB, media, close))
     clips.append(("streak", STREAK, STREAK + KBAR, 0.2, close))
-    for k, (_, _, clip, media) in enumerate(WORLD_LIST):
-        clips.append((clip, WORLDS + k * KBAR, WORLDS + (k + 1) * KBAR, media, folder))
-    clips.append(("boss", BFIGHT, C0, 0.037, folder))
+    for k, (_, clip) in enumerate(WORLD_LIST):
+        clips.append((clip, WORLDS + k * WB, WORLDS + (k + 1) * WB, 0.2, folder))
+    for _, _, clip, media, a, b in BOSS_CLIPS:
+        clips.append((clip, a, b, media, folder))
     clips.append(("claim", C0, FEAT, 2.4, folder))
     clips.append(("endbg", END, TOTAL, 0.0, folder))
-    vids = "\n".join(f'''        <video id="{P}c{i}-{c}" class="clip shot" src="assets/{fo}/{c}.mp4" data-start="{r3(a)}" data-duration="{r3(b - a)}" data-media-start="{m}" data-has-audio="true" data-volume="0.7" playsinline data-track-index="1" style="z-index: {i + 1}"></video>''' for i, (c, a, b, m, fo) in enumerate(clips))
+    vids = "\n".join(f'''        <video id="{P}c{i}-{c}" class="clip shot" src="assets/{fo}/{c}.mp4" data-start="{r3(a)}" data-duration="{r3(b - a) - 0.0001:.4f}" data-media-start="{m}" data-has-audio="true" data-volume="0.7" playsinline data-track-index="1" style="z-index: {i + 1}"></video>''' for i, (c, a, b, m, fo) in enumerate(clips))
     hosts = "\n".join(f'''      <div id="{P}{n}" data-composition-id="{P}{n}" data-composition-src="compositions/{P}{n}.html" data-start="{r3(s)}" data-duration="{r3(d)}" data-track-index="{10 + i}" data-track-kind="graphics" data-width="{F.W}" data-height="{F.H}" style="z-index: {40 + i}"></div>''' for i, (n, (s, d, _)) in enumerate(scenes.items()))
     box = f"position: absolute; left: 0; top: {F.game_top}px; width: 1080px; height: 1080px;" if F.v else "position: absolute; inset: 0;"
     floor = '''      #floor { position: absolute; left: 0; top: 1290px; width: 1080px; height: 630px;
@@ -340,7 +366,7 @@ def root_html(F, scenes):
     <meta name="viewport" content="width={F.W}, height={F.H}" />
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
     <style>
-      /* Rata Glotona trailer v2 (SPEC.md); generated by tools/build.py: edit the generator, not this file. */
+      /* Rata Glotona trailer v4 (SPEC.md); generated by tools/build.py: edit the generator, not this file. */
       * {{ margin: 0; padding: 0; box-sizing: border-box; }}
       html, body {{ width: {F.W}px; height: {F.H}px; overflow: hidden; background: #0e0c09; }}
       #root {{ position: relative; width: 100%; height: 100%; overflow: hidden; background: #0e0c09; }}

@@ -36,7 +36,11 @@ func _exit_tree() -> void:
 
 func _process(_d: float) -> void:
 	if g.lv != null:
-		track.append([snappedf(g.P.x + g.P.w / 2 - g._fcx, 0.1), snappedf(g.P.y + g.P.h / 2 - g._fcy, 0.1)])
+		var cx: float = g.P.x + g.P.w / 2
+		var cy: float = g.P.y + g.P.h / 2
+		if o.get("mid", false) and g.lv.boss != null:  # boss shots: keep both fighters in the vertical window
+			cx = (cx + g.lv.boss.x + g.lv.boss.w / 2) / 2
+		track.append([snappedf(cx - g._fcx, 0.1), snappedf(cy - g._fcy, 0.1)])
 
 
 func goto(n: int, seed_: int, hud := false) -> Level:
@@ -195,9 +199,9 @@ func _setup() -> void:
 				burger_at(path[i].x - 5, path[i].y - 4)
 			place(o.x)
 			o.k = 0
-		"boss":
-			goto(15, 4242, true)
-			var a: int = g.lv.agate.tx - 1
+		"bgato":
+			# El Gato charges into the wall under the rat's shelf, gets dizzy, the rat drops on it: K.O.
+			var a := _arena(30, 4242)
 			o.a = a
 			place((a + 6) * 12.0, 19 * 12.0 - g.P.h)
 			g.P.face = -1
@@ -205,15 +209,28 @@ func _setup() -> void:
 			b.max_hp = 3
 			b.hp = 1
 			b.phase = 2
+		"bfrutera":
+			# La Frutera throws a volley of tomatoes, then drops crates; the rat hops through it
+			var a := _arena(20, 4243)
+			place((a + 10) * 12.0)
+			g.P.face = 1
+			o.mid = true
+		"bexterm":
+			# La Exterminadora gasses the rat's third of the floor; the rat jumps up to the shelf
+			var a := _arena(25, 4244)
+			o.a = a
+			place((a + 9.5) * 12.0)
+			g.P.face = -1
+			o.mid = true
 		"claim":
-			_find(11, 14, 12, func(lv: Level) -> bool:
+			_find(26, 29, 12, func(lv: Level) -> bool:
 				var x := open_floor(lv, 20, 30, 6)
 				o.x = x * 12.0
 				return x >= 0)
 			place(o.x)
 			g.trailer_bot = true
-		"wcocina", "walmacen":
-			var r: Array = [1, 4] if shot == "wcocina" else [6, 9]
+		"wcocina", "walmacen", "wcallejon", "wmercado", "walcant", "wazotea":
+			var r: Array = {"wcocina": [1, 4], "walmacen": [6, 9], "wcallejon": [11, 14], "wmercado": [16, 19], "walcant": [21, 24], "wazotea": [26, 29]}[shot]
 			_find(r[0], r[1], 16, func(lv: Level) -> bool:
 				var x := open_floor(lv, 20, 14, 3)
 				o.x = x * 12.0
@@ -227,6 +244,23 @@ func _setup() -> void:
 				return x >= 0 and lv.lamps.any(func(L): return absf(L.ax - o.x) < 160))
 			place(o.x)
 			g.P.hidden = true
+
+
+## Enters a boss level with the HUD on and the boss intro skipped: the arena gate at tile `a + 1`.
+func _arena(n: int, seed_: int) -> int:
+	goto(n, seed_, true)
+	g.lv.boss.max_hp = 3
+	g.lv.boss.hp = 3
+	return g.lv.agate.tx - 1
+
+
+## Starts the fight on the spot (gate shut, no name banner) and hands the boss its first move.
+func _fight(st: String, bt: int) -> void:
+	if g.lv.boss.st == "wait":
+		g.start_boss()
+	g.boss_ban = 0
+	g.lv.boss.st = st
+	g.lv.boss.t = bt
 
 
 func _stomp_reset() -> void:
@@ -386,11 +420,39 @@ func _physics_process(_d: float) -> void:
 		"stomp":
 			if t > 20:
 				_stomp_input(o.d)
-		"boss":
+		"bfrutera":
+			if t == 2:
+				_fight("throw", 50)
+			if t == 36:
+				g.lv.boss.st = "rain"
+				g.lv.boss.t = 64
+			# hop in place through the volley, then run from the crate shadows
+			g.K[KEY_SPACE] = (t - 14) % 28 >= 0 and (t - 14) % 28 < 10 and t >= 14 and t < 70
+			if t >= 14 and t < 70 and (t - 14) % 28 == 0:
+				g.PR[KEY_SPACE] = true
+			g.K[KEY_LEFT] = t >= 64 and t < 90
+		"bexterm":
+			if t == 2:
+				_fight("fire", 44)
+			if t == 40:
+				g.lv.boss.st = "rec"
+				g.lv.boss.t = 400  # it watches the gas work
+			if t == 56:
+				g.PR[KEY_SPACE] = true
+			g.K[KEY_SPACE] = t >= 56 and t < 72
+			g.K[KEY_LEFT] = t >= 56 and g.P.x > (o.a + 5.5) * 12.0
+			if t == 100:
+				g.P.face = 1
+		"bgato":
 			if g.lv.boss == null:
 				return
 			var b: Body = g.lv.boss
-			if t == 130:
+			if t == 4:  # no name banner over the shot; the cat opens with a pounce to mid-arena
+				g.boss_ban = 0
+				b.st = "crouch"
+				b.t = 18
+				b.tx = (o.a + 14) * 12.0
+			if t == 136:
 				b.st = "wind"
 				b.face = -1
 				b.t = 24
@@ -399,6 +461,9 @@ func _physics_process(_d: float) -> void:
 				o.go = true
 				g.K[KEY_LEFT] = true
 			if b.st == "down":
+				if not o.has("ko"):
+					o.ko = t
+					print("KO tick ", t)
 				g.K[KEY_LEFT] = false
 				o.down_t = o.get("down_t", 0) + 1
 				if o.down_t > 24:  # after the K.O. the rat dashes for the open gate

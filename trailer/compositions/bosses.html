@@ -24,9 +24,21 @@
       <div id="bp1s" style="position: absolute; left: 741px; top: 196px; width: 438px; height: 384px; background: url('assets/sprites/boss1.png') 0 0 / 5694px 384px no-repeat; image-rendering: pixelated"></div>
       <div class="line" style="top: 610px"><span id="bp1t" class="t" style="font-size: 130px; line-height: 1.05">EL ENCARGADO</span></div>
     </div>
-    <div id="bp2" class="clip card r" data-start="2.5" data-duration="0.833">
+    <div id="bp2" class="clip card r" data-start="2.5" data-duration="0.417">
       <div id="bp2s" style="position: absolute; left: 735px; top: 178px; width: 450px; height: 402px; background: url('assets/sprites/boss2.png') 0 0 / 5850px 402px no-repeat; image-rendering: pixelated"></div>
       <div class="line" style="top: 610px"><span id="bp2t" class="t" style="font-size: 130px; line-height: 1.05">DON GRASA</span></div>
+    </div>
+    <div id="bp3" class="clip card r" data-start="2.917" data-duration="0.417">
+      <div id="bp3s" style="position: absolute; left: 741px; top: 196px; width: 438px; height: 384px; background: url('assets/sprites/boss3.png') 0 0 / 5694px 384px no-repeat; image-rendering: pixelated"></div>
+      <div class="line" style="top: 610px"><span id="bp3t" class="t" style="font-size: 130px; line-height: 1.05">LA FRUTERA</span></div>
+    </div>
+    <div id="bp4" class="clip card r" data-start="3.333" data-duration="0.417">
+      <div id="bp4s" style="position: absolute; left: 741px; top: 196px; width: 438px; height: 384px; background: url('assets/sprites/boss4.png') 0 0 / 5694px 384px no-repeat; image-rendering: pixelated"></div>
+      <div class="line" style="top: 610px"><span id="bp4t" class="t" style="font-size: 130px; line-height: 1.05">LA EXTERMINADORA</span></div>
+    </div>
+    <div id="bp5" class="clip card r" data-start="3.75" data-duration="1.25">
+      <div id="bp5s" style="position: absolute; left: 720px; top: 268px; width: 480px; height: 312px; background: url('assets/sprites/boss5.png') 0 0 / 6240px 312px no-repeat; image-rendering: pixelated"></div>
+      <div class="line" style="top: 610px"><span id="bp5t" class="t" style="font-size: 130px; line-height: 1.05">EL GATO</span></div>
     </div>
   </div>
   <script>
@@ -42,9 +54,20 @@
       tl.fromTo("#bp1 .line", { scale: 1 }, { scale: 1.05, duration: 0.417, ease: "none" }, 2.083);
       tl.fromTo("#bp1t", { scale: 1.3 }, { scale: 1, duration: 0.1, ease: "steps(3)" }, 2.083);
       tl.fromTo("#bp1s", { y: 60 }, { y: 0, duration: 0.1, ease: "steps(3)" }, 2.083);
-      tl.fromTo("#bp2 .line", { scale: 1 }, { scale: 1.05, duration: 0.833, ease: "none" }, 2.5);
+      tl.fromTo("#bp2 .line", { scale: 1 }, { scale: 1.05, duration: 0.417, ease: "none" }, 2.5);
       tl.fromTo("#bp2t", { scale: 1.3 }, { scale: 1, duration: 0.1, ease: "steps(3)" }, 2.5);
       tl.fromTo("#bp2s", { y: 60 }, { y: 0, duration: 0.1, ease: "steps(3)" }, 2.5);
+      tl.fromTo("#bp3 .line", { scale: 1 }, { scale: 1.05, duration: 0.417, ease: "none" }, 2.917);
+      tl.fromTo("#bp3t", { scale: 1.3 }, { scale: 1, duration: 0.1, ease: "steps(3)" }, 2.917);
+      tl.fromTo("#bp3s", { y: 60 }, { y: 0, duration: 0.1, ease: "steps(3)" }, 2.917);
+      tl.fromTo("#bp4 .line", { scale: 1 }, { scale: 1.05, duration: 0.417, ease: "none" }, 3.333);
+      tl.fromTo("#bp4t", { scale: 1.3 }, { scale: 1, duration: 0.1, ease: "steps(3)" }, 3.333);
+      tl.fromTo("#bp4s", { y: 60 }, { y: 0, duration: 0.1, ease: "steps(3)" }, 3.333);
+      tl.fromTo("#bp5 .line", { scale: 1 }, { scale: 1.05, duration: 1.25, ease: "none" }, 3.75);
+      tl.fromTo("#bp5t", { scale: 1.3 }, { scale: 1, duration: 0.1, ease: "steps(3)" }, 3.75);
+      tl.fromTo("#bp5s", { y: 60 }, { y: 0, duration: 0.1, ease: "steps(3)" }, 3.75);
+      tl.set("#bp5s", { backgroundPosition: "-480px 0px" }, 4.167);
+      tl.set("#bp5s", { backgroundPosition: "0px 0px" }, 4.583);
       window.__timelines["bosses"] = tl;
     })();
   </script>

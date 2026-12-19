@@ -12,28 +12,46 @@
     
   </style>
   <div id="root" data-composition-id="v-worlds" data-width="1080" data-height="1920">
-    <div id="v-w0" class="clip ov" data-start="0.0" data-duration="2.034" style="position: absolute; top: 300px; left: 0; width: 100%; text-align: center;">
+    <div id="v-w0" class="clip ov" data-start="0.0" data-duration="1.017" style="position: absolute; top: 300px; left: 0; width: 100%; text-align: center;">
       <div><span id="v-w0n" class="t" style="font-size: 110px">LA COCINA</span></div>
-      <div style="margin-top: 14px"><span id="v-w0s" class="t" style="font-size: 38px; color: #d8c49a">Turno de noche</span></div>
+      <div style="margin-top: 14px"><span id="v-w0s" class="t" style="font-size: 38px; color: #d8c49a">1/6</span></div>
     </div>
-    <div id="v-w1" class="clip ov" data-start="2.034" data-duration="2.034" style="position: absolute; top: 300px; left: 0; width: 100%; text-align: center;">
+    <div id="v-w1" class="clip ov" data-start="1.017" data-duration="1.017" style="position: absolute; top: 300px; left: 0; width: 100%; text-align: center;">
       <div><span id="v-w1n" class="t" style="font-size: 105px">EL ALMACÉN</span></div>
-      <div style="margin-top: 14px"><span id="v-w1s" class="t" style="font-size: 38px; color: #d8c49a">Harina y ratoneras</span></div>
+      <div style="margin-top: 14px"><span id="v-w1s" class="t" style="font-size: 38px; color: #d8c49a">2/6</span></div>
     </div>
-    <div id="v-w2" class="clip ov" data-start="4.068" data-duration="2.034" style="position: absolute; top: 300px; left: 0; width: 100%; text-align: center;">
+    <div id="v-w2" class="clip ov" data-start="2.034" data-duration="1.017" style="position: absolute; top: 300px; left: 0; width: 100%; text-align: center;">
       <div><span id="v-w2n" class="t" style="font-size: 96px">EL CALLEJÓN</span></div>
-      <div style="margin-top: 14px"><span id="v-w2s" class="t" style="font-size: 38px; color: #d8c49a">Lluvia y papas fritas</span></div>
+      <div style="margin-top: 14px"><span id="v-w2s" class="t" style="font-size: 38px; color: #d8c49a">3/6</span></div>
+    </div>
+    <div id="v-w3" class="clip ov" data-start="3.051" data-duration="1.017" style="position: absolute; top: 300px; left: 0; width: 100%; text-align: center;">
+      <div><span id="v-w3n" class="t" style="font-size: 105px">EL MERCADO</span></div>
+      <div style="margin-top: 14px"><span id="v-w3s" class="t" style="font-size: 38px; color: #d8c49a">4/6</span></div>
+    </div>
+    <div id="v-w4" class="clip ov" data-start="4.068" data-duration="1.017" style="position: absolute; top: 300px; left: 0; width: 100%; text-align: center;">
+      <div><span id="v-w4n" class="t" style="font-size: 62px">LAS ALCANTARILLAS</span></div>
+      <div style="margin-top: 14px"><span id="v-w4s" class="t" style="font-size: 38px; color: #d8c49a">5/6</span></div>
+    </div>
+    <div id="v-w5" class="clip ov" data-start="5.085" data-duration="1.017" style="position: absolute; top: 300px; left: 0; width: 100%; text-align: center;">
+      <div><span id="v-w5n" class="t" style="font-size: 110px">LA AZOTEA</span></div>
+      <div style="margin-top: 14px"><span id="v-w5s" class="t" style="font-size: 38px; color: #d8c49a">6/6</span></div>
     </div>
   </div>
   <script>
     (() => {
       const tl = gsap.timeline({ paused: true });
-      tl.fromTo("#v-w0n", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.198, ease: "steps(9)" }, 0.05);
-      tl.fromTo("#v-w0s", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.168, ease: "steps(14)" }, 0.35);
-      tl.fromTo("#v-w1n", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.22, ease: "steps(10)" }, 2.084);
-      tl.fromTo("#v-w1s", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.216, ease: "steps(18)" }, 2.384);
-      tl.fromTo("#v-w2n", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.242, ease: "steps(11)" }, 4.118);
-      tl.fromTo("#v-w2s", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.252, ease: "steps(21)" }, 4.418);
+      tl.fromTo("#v-w0n", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.126, ease: "steps(9)" }, 0.03);
+      tl.fromTo("#v-w0s", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.09, ease: "steps(3)" }, 0.2);
+      tl.fromTo("#v-w1n", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.14, ease: "steps(10)" }, 1.047);
+      tl.fromTo("#v-w1s", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.09, ease: "steps(3)" }, 1.217);
+      tl.fromTo("#v-w2n", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.154, ease: "steps(11)" }, 2.064);
+      tl.fromTo("#v-w2s", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.09, ease: "steps(3)" }, 2.234);
+      tl.fromTo("#v-w3n", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.14, ease: "steps(10)" }, 3.081);
+      tl.fromTo("#v-w3s", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.09, ease: "steps(3)" }, 3.251);
+      tl.fromTo("#v-w4n", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.238, ease: "steps(17)" }, 4.098);
+      tl.fromTo("#v-w4s", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.09, ease: "steps(3)" }, 4.268);
+      tl.fromTo("#v-w5n", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.126, ease: "steps(9)" }, 5.115);
+      tl.fromTo("#v-w5s", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.09, ease: "steps(3)" }, 5.285);
       window.__timelines["v-worlds"] = tl;
     })();
   </script>

@@ -25,3 +25,17 @@ Checked against SPEC.md on the delivered files (renders/rata-glotona-trailer-16x
   held cards reading as frozen frames (slow 1.05-1.08 push-ins).
 - Measured, not heard: -14.0 LUFS, true peak -2.9 dBTP; freezedetect 0 stretches (16:9), one of 0.5 s at frame 0 (9:16).
 - Not checked: a human listen of the music/effects mix; playback in a real feed.
+
+## v4 (after "genera un nuevo trailer": tutorial, three new worlds, three new bosses)
+
+- 55.0 s, both formats. Every game frame recaptured with the new character art.
+- New: six world plates (half a bar each, "n/6"), a six-boss roster (El Gato held three beats, idle frames on the
+  beats), real fights of the three new bosses with name + level plates, El Gato's K.O. on boss bar 7 (42.67 s).
+- Fixed in review: boss sprites in assets/sprites were the old art (copied from godot/assets/sprites); 404 on
+  boss3-5; a float-rounding overlap between adjacent boss clips; three captures froze mid-shot for no game reason
+  (wcocina 42 frames, tension 56, streak 28; recaptured, and tools/encode.py now warns on runs over 10 identical
+  frames); the game said "¡Venciste a El Gato!" (now "al Gato").
+- The tutorial is not in the cut: it teaches what the verb cards already show.
+- Measured, not heard: -14.0 LUFS, true peak -2.7 dBTP (both); freezedetect 0 stretches (16:9), one of 0.5 s at
+  frame 0 (9:16, the cold-open clock card, same as v2).
+- Not checked: a human listen of the mix; playback in a real feed.

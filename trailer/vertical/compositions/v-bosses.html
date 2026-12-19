@@ -18,15 +18,27 @@
     </div>
     <div id="v-bp0" class="clip card r" data-start="1.667" data-duration="0.417">
       <div id="v-bp0s" style="position: absolute; left: 321px; top: 256px; width: 438px; height: 384px; background: url('assets/sprites/boss0.png') 0 0 / 5694px 384px no-repeat; image-rendering: pixelated"></div>
-      <div class="line" style="top: 670px"><span id="v-bp0t" class="t" style="font-size: 85px; line-height: 1.05">CHEF<br>GRASIENTO</span></div>
+      <div class="line" style="top: 670px"><span id="v-bp0t" class="t" style="font-size: 117px; line-height: 1.05">CHEF<br>GRASIENTO</span></div>
     </div>
     <div id="v-bp1" class="clip card r" data-start="2.083" data-duration="0.417">
       <div id="v-bp1s" style="position: absolute; left: 321px; top: 256px; width: 438px; height: 384px; background: url('assets/sprites/boss1.png') 0 0 / 5694px 384px no-repeat; image-rendering: pixelated"></div>
-      <div class="line" style="top: 670px"><span id="v-bp1t" class="t" style="font-size: 85px; line-height: 1.05">EL<br>ENCARGADO</span></div>
+      <div class="line" style="top: 670px"><span id="v-bp1t" class="t" style="font-size: 117px; line-height: 1.05">EL<br>ENCARGADO</span></div>
     </div>
-    <div id="v-bp2" class="clip card r" data-start="2.5" data-duration="0.833">
+    <div id="v-bp2" class="clip card r" data-start="2.5" data-duration="0.417">
       <div id="v-bp2s" style="position: absolute; left: 315px; top: 238px; width: 450px; height: 402px; background: url('assets/sprites/boss2.png') 0 0 / 5850px 402px no-repeat; image-rendering: pixelated"></div>
       <div class="line" style="top: 670px"><span id="v-bp2t" class="t" style="font-size: 130px; line-height: 1.05">DON<br>GRASA</span></div>
+    </div>
+    <div id="v-bp3" class="clip card r" data-start="2.917" data-duration="0.417">
+      <div id="v-bp3s" style="position: absolute; left: 321px; top: 256px; width: 438px; height: 384px; background: url('assets/sprites/boss3.png') 0 0 / 5694px 384px no-repeat; image-rendering: pixelated"></div>
+      <div class="line" style="top: 670px"><span id="v-bp3t" class="t" style="font-size: 130px; line-height: 1.05">LA<br>FRUTERA</span></div>
+    </div>
+    <div id="v-bp4" class="clip card r" data-start="3.333" data-duration="0.417">
+      <div id="v-bp4s" style="position: absolute; left: 321px; top: 256px; width: 438px; height: 384px; background: url('assets/sprites/boss4.png') 0 0 / 5694px 384px no-repeat; image-rendering: pixelated"></div>
+      <div class="line" style="top: 670px"><span id="v-bp4t" class="t" style="font-size: 81px; line-height: 1.05">LA<br>EXTERMINADORA</span></div>
+    </div>
+    <div id="v-bp5" class="clip card r" data-start="3.75" data-duration="1.25">
+      <div id="v-bp5s" style="position: absolute; left: 300px; top: 328px; width: 480px; height: 312px; background: url('assets/sprites/boss5.png') 0 0 / 6240px 312px no-repeat; image-rendering: pixelated"></div>
+      <div class="line" style="top: 670px"><span id="v-bp5t" class="t" style="font-size: 130px; line-height: 1.05">EL<br>GATO</span></div>
     </div>
   </div>
   <script>
@@ -42,9 +54,20 @@
       tl.fromTo("#v-bp1 .line", { scale: 1 }, { scale: 1.05, duration: 0.417, ease: "none" }, 2.083);
       tl.fromTo("#v-bp1t", { scale: 1.3 }, { scale: 1, duration: 0.1, ease: "steps(3)" }, 2.083);
       tl.fromTo("#v-bp1s", { y: 60 }, { y: 0, duration: 0.1, ease: "steps(3)" }, 2.083);
-      tl.fromTo("#v-bp2 .line", { scale: 1 }, { scale: 1.05, duration: 0.833, ease: "none" }, 2.5);
+      tl.fromTo("#v-bp2 .line", { scale: 1 }, { scale: 1.05, duration: 0.417, ease: "none" }, 2.5);
       tl.fromTo("#v-bp2t", { scale: 1.3 }, { scale: 1, duration: 0.1, ease: "steps(3)" }, 2.5);
       tl.fromTo("#v-bp2s", { y: 60 }, { y: 0, duration: 0.1, ease: "steps(3)" }, 2.5);
+      tl.fromTo("#v-bp3 .line", { scale: 1 }, { scale: 1.05, duration: 0.417, ease: "none" }, 2.917);
+      tl.fromTo("#v-bp3t", { scale: 1.3 }, { scale: 1, duration: 0.1, ease: "steps(3)" }, 2.917);
+      tl.fromTo("#v-bp3s", { y: 60 }, { y: 0, duration: 0.1, ease: "steps(3)" }, 2.917);
+      tl.fromTo("#v-bp4 .line", { scale: 1 }, { scale: 1.05, duration: 0.417, ease: "none" }, 3.333);
+      tl.fromTo("#v-bp4t", { scale: 1.3 }, { scale: 1, duration: 0.1, ease: "steps(3)" }, 3.333);
+      tl.fromTo("#v-bp4s", { y: 60 }, { y: 0, duration: 0.1, ease: "steps(3)" }, 3.333);
+      tl.fromTo("#v-bp5 .line", { scale: 1 }, { scale: 1.05, duration: 1.25, ease: "none" }, 3.75);
+      tl.fromTo("#v-bp5t", { scale: 1.3 }, { scale: 1, duration: 0.1, ease: "steps(3)" }, 3.75);
+      tl.fromTo("#v-bp5s", { y: 60 }, { y: 0, duration: 0.1, ease: "steps(3)" }, 3.75);
+      tl.set("#v-bp5s", { backgroundPosition: "-480px 0px" }, 4.167);
+      tl.set("#v-bp5s", { backgroundPosition: "0px 0px" }, 4.583);
       window.__timelines["v-bosses"] = tl;
     })();
   </script>
