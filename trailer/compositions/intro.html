@@ -1,0 +1,34 @@
+<template>
+  <style>
+    @font-face { font-family: "Pixelify Sans"; src: url("assets/fonts/PixelifySans.ttf"); font-weight: 400 700; }
+    #root { position: absolute; inset: 0; }
+    .card { position: absolute; inset: 0; background-image: repeating-linear-gradient(0deg, rgba(0,0,0,0.16) 0 4px, transparent 4px 8px); }
+    .k { background-color: #0b0907; }
+    .r { background-color: #c4483e; }
+    .line { position: absolute; left: 0; width: 100%; text-align: center; }
+    .t { display: inline-block; padding: 0 12px 12px 0; font-family: "Pixelify Sans"; font-weight: 700; line-height: 1; letter-spacing: 0.02em; color: #efe2c0; white-space: nowrap; }
+    .r .t { text-shadow: 8px 8px 0 #5a1a16; }
+    .k .t, .ov .t { text-shadow: 8px 8px 0 #120f0b; }
+    
+  </style>
+  <div id="root" data-composition-id="intro" data-width="1920" data-height="1080">
+
+    <div id="i-card" class="clip card k" data-start="0" data-duration="2.667">
+      <div class="line" style="top: 320px"><span id="i-time" class="t" style="font-size: 220px">23<span id="i-colon">:</span>59</span></div>
+      <div class="line" style="top: 580px"><span id="i-close" class="t" style="font-size: 64px">La hamburguesería cierra.</span></div>
+    </div>
+    <div id="i-ov1" class="clip ov line" data-start="5.5" data-duration="2.5" style="top: 300px"><span id="i-ov1t" class="t" style="font-size: 96px">Pero alguien</span></div>
+    <div id="i-ov2" class="clip ov line" data-start="6.25" data-duration="1.75" style="top: 420px"><span id="i-ov2t" class="t" style="font-size: 96px">sigue con hambre.</span></div>
+  </div>
+  <script>
+    (() => {
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo("#i-card .line", { scale: 1 }, { scale: 1.08, duration: 2.667, ease: "none" }, 0);
+      tl.set("#i-colon", { opacity: 1 }, 0); tl.set("#i-colon", { opacity: 0 }, 0.667); tl.set("#i-colon", { opacity: 1 }, 1.333); tl.set("#i-colon", { opacity: 0 }, 2.0);
+      tl.fromTo("#i-close", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.875, ease: "steps(25)" }, 1.1);
+      tl.fromTo("#i-ov1t", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.48, ease: "steps(12)" }, 5.5);
+      tl.fromTo("#i-ov2t", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.68, ease: "steps(17)" }, 6.25);
+      window.__timelines["intro"] = tl;
+    })();
+  </script>
+</template>

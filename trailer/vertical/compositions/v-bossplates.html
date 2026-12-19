@@ -1,0 +1,40 @@
+<template>
+  <style>
+    @font-face { font-family: "Pixelify Sans"; src: url("assets/fonts/PixelifySans.ttf"); font-weight: 400 700; }
+    #root { position: absolute; inset: 0; }
+    .card { position: absolute; inset: 0; background-image: repeating-linear-gradient(0deg, rgba(0,0,0,0.16) 0 4px, transparent 4px 8px); }
+    .k { background-color: #0b0907; }
+    .r { background-color: #c4483e; }
+    .line { position: absolute; left: 0; width: 100%; text-align: center; }
+    .t { display: inline-block; padding: 0 12px 12px 0; font-family: "Pixelify Sans"; font-weight: 700; line-height: 1; letter-spacing: 0.02em; color: #efe2c0; white-space: nowrap; }
+    .r .t { text-shadow: 8px 8px 0 #5a1a16; }
+    .k .t, .ov .t { text-shadow: 8px 8px 0 #120f0b; }
+    
+  </style>
+  <div id="root" data-composition-id="v-bossplates" data-width="1080" data-height="1920">
+    <div id="v-bk0" class="clip ov" data-start="0.0" data-duration="1.667" style="position: absolute; top: 330px; left: 0; width: 100%; text-align: center;">
+      <div><span id="v-bk0n" class="t" style="font-size: 105px">LA FRUTERA</span></div>
+      <div style="margin-top: 14px"><span id="v-bk0s" class="t" style="font-size: 38px; color: #d8c49a">NIVEL 20</span></div>
+    </div>
+    <div id="v-bk1" class="clip ov" data-start="1.667" data-duration="1.667" style="position: absolute; top: 330px; left: 0; width: 100%; text-align: center;">
+      <div><span id="v-bk1n" class="t" style="font-size: 66px">LA EXTERMINADORA</span></div>
+      <div style="margin-top: 14px"><span id="v-bk1s" class="t" style="font-size: 38px; color: #d8c49a">NIVEL 25</span></div>
+    </div>
+    <div id="v-bk2" class="clip ov" data-start="3.333" data-duration="1.667" style="position: absolute; top: 330px; left: 0; width: 100%; text-align: center;">
+      <div><span id="v-bk2n" class="t" style="font-size: 110px">EL GATO</span></div>
+      <div style="margin-top: 14px"><span id="v-bk2s" class="t" style="font-size: 38px; color: #d8c49a">NIVEL 30</span></div>
+    </div>
+  </div>
+  <script>
+    (() => {
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo("#v-bk0n", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.16, ease: "steps(10)" }, 0.05);
+      tl.fromTo("#v-bk0s", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.16, ease: "steps(8)" }, 0.3);
+      tl.fromTo("#v-bk1n", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.256, ease: "steps(16)" }, 1.717);
+      tl.fromTo("#v-bk1s", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.16, ease: "steps(8)" }, 1.967);
+      tl.fromTo("#v-bk2n", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.112, ease: "steps(7)" }, 3.383);
+      tl.fromTo("#v-bk2s", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.16, ease: "steps(8)" }, 3.633);
+      window.__timelines["v-bossplates"] = tl;
+    })();
+  </script>
+</template>

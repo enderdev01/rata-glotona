@@ -1,0 +1,58 @@
+<template>
+  <style>
+    @font-face { font-family: "Pixelify Sans"; src: url("assets/fonts/PixelifySans.ttf"); font-weight: 400 700; }
+    #root { position: absolute; inset: 0; }
+    .card { position: absolute; inset: 0; background-image: repeating-linear-gradient(0deg, rgba(0,0,0,0.16) 0 4px, transparent 4px 8px); }
+    .k { background-color: #0b0907; }
+    .r { background-color: #c4483e; }
+    .line { position: absolute; left: 0; width: 100%; text-align: center; }
+    .t { display: inline-block; padding: 0 12px 12px 0; font-family: "Pixelify Sans"; font-weight: 700; line-height: 1; letter-spacing: 0.02em; color: #efe2c0; white-space: nowrap; }
+    .r .t { text-shadow: 8px 8px 0 #5a1a16; }
+    .k .t, .ov .t { text-shadow: 8px 8px 0 #120f0b; }
+    
+  </style>
+  <div id="root" data-composition-id="worlds" data-width="1920" data-height="1080">
+    <div id="w0" class="clip ov" data-start="0.0" data-duration="1.017" style="position: absolute; top: 700px; left: 160px;">
+      <div><span id="w0n" class="t" style="font-size: 130px">LA COCINA</span></div>
+      <div style="margin-top: 14px"><span id="w0s" class="t" style="font-size: 46px; color: #d8c49a">1/6</span></div>
+    </div>
+    <div id="w1" class="clip ov" data-start="1.017" data-duration="1.017" style="position: absolute; top: 700px; left: 160px;">
+      <div><span id="w1n" class="t" style="font-size: 130px">EL ALMACÉN</span></div>
+      <div style="margin-top: 14px"><span id="w1s" class="t" style="font-size: 46px; color: #d8c49a">2/6</span></div>
+    </div>
+    <div id="w2" class="clip ov" data-start="2.034" data-duration="1.017" style="position: absolute; top: 700px; left: 160px;">
+      <div><span id="w2n" class="t" style="font-size: 130px">EL CALLEJÓN</span></div>
+      <div style="margin-top: 14px"><span id="w2s" class="t" style="font-size: 46px; color: #d8c49a">3/6</span></div>
+    </div>
+    <div id="w3" class="clip ov" data-start="3.051" data-duration="1.017" style="position: absolute; top: 700px; left: 160px;">
+      <div><span id="w3n" class="t" style="font-size: 130px">EL MERCADO</span></div>
+      <div style="margin-top: 14px"><span id="w3s" class="t" style="font-size: 46px; color: #d8c49a">4/6</span></div>
+    </div>
+    <div id="w4" class="clip ov" data-start="4.068" data-duration="1.017" style="position: absolute; top: 700px; left: 160px;">
+      <div><span id="w4n" class="t" style="font-size: 130px">LAS ALCANTARILLAS</span></div>
+      <div style="margin-top: 14px"><span id="w4s" class="t" style="font-size: 46px; color: #d8c49a">5/6</span></div>
+    </div>
+    <div id="w5" class="clip ov" data-start="5.085" data-duration="1.017" style="position: absolute; top: 700px; left: 160px;">
+      <div><span id="w5n" class="t" style="font-size: 130px">LA AZOTEA</span></div>
+      <div style="margin-top: 14px"><span id="w5s" class="t" style="font-size: 46px; color: #d8c49a">6/6</span></div>
+    </div>
+  </div>
+  <script>
+    (() => {
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo("#w0n", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.126, ease: "steps(9)" }, 0.03);
+      tl.fromTo("#w0s", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.09, ease: "steps(3)" }, 0.2);
+      tl.fromTo("#w1n", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.14, ease: "steps(10)" }, 1.047);
+      tl.fromTo("#w1s", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.09, ease: "steps(3)" }, 1.217);
+      tl.fromTo("#w2n", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.154, ease: "steps(11)" }, 2.064);
+      tl.fromTo("#w2s", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.09, ease: "steps(3)" }, 2.234);
+      tl.fromTo("#w3n", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.14, ease: "steps(10)" }, 3.081);
+      tl.fromTo("#w3s", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.09, ease: "steps(3)" }, 3.251);
+      tl.fromTo("#w4n", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.238, ease: "steps(17)" }, 4.098);
+      tl.fromTo("#w4s", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.09, ease: "steps(3)" }, 4.268);
+      tl.fromTo("#w5n", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.126, ease: "steps(9)" }, 5.115);
+      tl.fromTo("#w5s", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.09, ease: "steps(3)" }, 5.285);
+      window.__timelines["worlds"] = tl;
+    })();
+  </script>
+</template>

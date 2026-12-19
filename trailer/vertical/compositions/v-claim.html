@@ -1,0 +1,30 @@
+<template>
+  <style>
+    @font-face { font-family: "Pixelify Sans"; src: url("assets/fonts/PixelifySans.ttf"); font-weight: 400 700; }
+    #root { position: absolute; inset: 0; }
+    .card { position: absolute; inset: 0; background-image: repeating-linear-gradient(0deg, rgba(0,0,0,0.16) 0 4px, transparent 4px 8px); }
+    .k { background-color: #0b0907; }
+    .r { background-color: #c4483e; }
+    .line { position: absolute; left: 0; width: 100%; text-align: center; }
+    .t { display: inline-block; padding: 0 12px 12px 0; font-family: "Pixelify Sans"; font-weight: 700; line-height: 1; letter-spacing: 0.02em; color: #efe2c0; white-space: nowrap; }
+    .r .t { text-shadow: 8px 8px 0 #5a1a16; }
+    .k .t, .ov .t { text-shadow: 8px 8px 0 #120f0b; }
+    
+  </style>
+  <div id="root" data-composition-id="v-claim" data-width="1080" data-height="1920">
+    <div id="v-cl" class="clip ov" data-start="0" data-duration="2.667" style="position: absolute; inset: 0">
+    <div class="line" style="top: 300px"><span class="t" style="font-size: 81px"><span id="v-cw0" style="display: inline-block">¿HASTA</span> <span id="v-cw1" style="display: inline-block">QUÉ</span></span></div>
+    <div class="line" style="top: 393px"><span class="t" style="font-size: 81px"><span id="v-cw2" style="display: inline-block">NIVEL</span> <span id="v-cw3" style="display: inline-block">LLEGAS?</span></span></div>
+    </div>
+  </div>
+  <script>
+    (() => {
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo("#v-cw0", { opacity: 0 }, { opacity: 1, duration: 0.001 }, 0.1);
+      tl.fromTo("#v-cw1", { opacity: 0 }, { opacity: 1, duration: 0.001 }, 0.433);
+      tl.fromTo("#v-cw2", { opacity: 0 }, { opacity: 1, duration: 0.001 }, 0.767);
+      tl.fromTo("#v-cw3", { opacity: 0 }, { opacity: 1, duration: 0.001 }, 1.1);
+      window.__timelines["v-claim"] = tl;
+    })();
+  </script>
+</template>

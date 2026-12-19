@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="es">
+<head><meta charset="utf-8"><title>Rata Glotona: compositor</title></head>
+<body>
+<script>
+/* Music and extra sound effects for Rata Glotona, synthesised with WebAudio (OfflineAudioContext).
+   Each track renders as two loopable stems: "base" (drums, bass, pad) and "top" (lead, arps). The game plays the
+   base always and fades the top in with a streak or an enraged boss (vertical layering).
+   Rendered by render.mjs; every track is 8 bars, rendered twice and the second pass kept so tails wrap seamlessly. */
+const SR = 32000;
+const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
+const rng = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+const SCALES = { minor: [0, 2, 3, 5, 7, 8, 10], harm: [0, 2, 3, 5, 7, 8, 11], dor: [0, 2, 3, 5, 7, 9, 10] };
+const deg = (root, sc, i) => root + sc[((i % 7) + 7) % 7] + 12 * Math.floor(i / 7);
+const chord = (root, sc, d, n = 3) => [0, 2, 4, 6].slice(0, n).map(k => deg(root, sc, d + k));
+
+class Kit {
+  constructor(ctx, out) { this.c = ctx; this.out = out; this.nb = null; }
+  noiseBuf() { if (!this.nb) { const b = this.c.createBuffer(1, SR, SR), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; this.nb = b; } return this.nb; }
+  tone(type, f, t, dur, vol, o = {}) {
+    const { a = .006, d = .12, s = .55, r = .08, cut = 0, q = .8, vib = 0, det = 0, glide = 0, dest = this.out } = o, c = this.c;
+    const osc = c.createOscillator(), g = c.createGain();
+    osc.type = type; osc.frequency.setValueAtTime(glide || f, t); if (glide) osc.frequency.exponentialRampToValueAtTime(f, t + .05); osc.detune.value = det;
+    if (vib) { const l = c.createOscillator(), lg = c.createGain(); l.frequency.value = 5.2; lg.gain.value = f * vib; l.connect(lg); lg.connect(osc.frequency); l.start(t); l.stop(t + dur + r + .05); }
+    let n = osc; if (cut) { const fl = c.createBiquadFilter(); fl.type = 'lowpass'; fl.frequency.value = cut; fl.Q.value = q; osc.connect(fl); n = fl; }
+    n.connect(g); g.connect(dest);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + a); g.gain.linearRampToValueAtTime(vol * s, t + a + d); g.gain.setValueAtTime(vol * s, t + Math.max(dur, a + d)); g.gain.linearRampToValueAtTime(0, t + Math.max(dur, a + d) + r);
+    osc.start(t); osc.stop(t + Math.max(dur, a + d) + r + .02);
+  }
+  noise(t, dur, vol, type, freq, q = 1, dest = this.out) {
+    const c = this.c, s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
+    s.buffer = this.noiseBuf(); s.loop = true; f.type = type; f.frequency.value = freq; f.Q.value = q;
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0008, t + dur);
+    s.connect(f); f.connect(g); g.connect(dest); s.start(t, Math.random() * .5); s.stop(t + dur + .02);
+  }
+  kick(t, v = .85) { const c = this.c, o = c.createOscillator(), g = c.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(140, t); o.frequency.exponentialRampToValueAtTime(44, t + .13); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + .24); o.connect(g); g.connect(this.out); o.start(t); o.stop(t + .26); this.noise(t, .012, v * .25, 'highpass', 2500); }
+  snare(t, v = .35) { this.noise(t, .17, v, 'bandpass', 1900, .7); this.tone('triangle', 190, t, .02, v * .5, { a: .001, d: .05, s: 0, r: .02 }); }
+  rim(t, v = .22) { this.noise(t, .035, v, 'bandpass', 3300, 5); }
+  hat(t, v = .1, open = false) { this.noise(t, open ? .2 : .035, v, 'highpass', 7800, .7); }
+  shaker(t, v = .05) { this.noise(t, .05, v, 'bandpass', 6200, 1.2); }
+  echo(feedback = .32, time = .3, wet = .35) { const c = this.c, inp = c.createGain(), d = c.createDelay(2), fb = c.createGain(), w = c.createGain(), lp = c.createBiquadFilter(); d.delayTime.value = time; fb.gain.value = feedback; w.gain.value = wet; lp.type = 'lowpass'; lp.frequency.value = 2400; inp.connect(this.out); inp.connect(d); d.connect(lp); lp.connect(fb); fb.connect(d); lp.connect(w); w.connect(this.out); return inp; }
+}
+
+// ---- tracks: key, tempo, progression (scale degrees, one chord per bar), and a style per layer
+const TRACKS = {
+  title:    { bpm: 90,  root: 50, sc: 'minor', prog: [0, 5, 2, 6], swing: .12, seed: 11, bass: 'drone', drums: 'soft',  pad: true, lead: 'slow', arp: false, echo: [.4, .45, .45] },
+  cocina:   { bpm: 118, root: 45, sc: 'harm',  prog: [0, 3, 6, 4], swing: .2,  seed: 21, bass: 'sneak', drums: 'swing', pad: false, lead: 'pluck', arp: false, echo: [.25, .25, .25] },
+  almacen:  { bpm: 108, root: 40, sc: 'minor', prog: [0, 5, 3, 4], swing: .08, seed: 31, bass: 'syncop', drums: 'shuffle', pad: true, lead: 'pluck', arp: true, echo: [.25, .28, .22] },
+  callejon: { bpm: 96,  root: 48, sc: 'dor',   prog: [0, 3, 5, 4], swing: .22, seed: 41, bass: 'walk',  drums: 'lofi',  pad: true, lead: 'slow', arp: false, echo: [.42, .36, .4], seventh: true },
+  mercado:  { bpm: 112, root: 43, sc: 'dor',   prog: [0, 4, 3, 4], swing: .16, seed: 61, bass: 'syncop', drums: 'shuffle', pad: false, lead: 'pluck', arp: true, echo: [.3, .3, .26] },
+  alcantarillas: { bpm: 92, root: 38, sc: 'minor', prog: [0, 6, 5, 4], swing: .1, seed: 71, bass: 'drone', drums: 'lofi', pad: true, lead: 'slow', arp: false, echo: [.5, .5, .48] },
+  azotea:   { bpm: 124, root: 47, sc: 'minor', prog: [0, 5, 6, 3], swing: .05, seed: 81, bass: 'pulse', drums: 'drive', pad: true, lead: 'pluck', arp: true, echo: [.35, .3, .32], seventh: true },
+  boss:     { bpm: 144, root: 50, sc: 'harm',  prog: [0, 5, 6, 4], swing: 0,   seed: 51, bass: 'pulse', drums: 'drive', pad: false, lead: 'hard', arp: true, echo: [.2, .21, .2] },
+};
+
+function pattern(r, len) { const pats = [[1,0,1,1,0,1,0,0],[1,0,0,1,0,1,1,0],[1,1,0,1,0,0,1,0],[0,1,1,0,1,0,1,0],[1,0,1,0,1,1,0,0]]; return pats[Math.floor(r() * pats.length)].slice(0, len); }
+
+function melody(T, r) {
+  // two 2-bar motifs: A A' B A'' over 8 bars; notes land on chord tones on strong beats, step through the scale otherwise
+  const sc = SCALES[T.sc], root = T.root + 24, out = [];
+  const mk = () => { const bars = []; let p = 2 + Math.floor(r() * 3); for (let b = 0; b < 2; b++) { const pat = pattern(r, 8), notes = []; for (let i = 0; i < 8; i++) { if (!pat[i]) { notes.push(null); continue; } p += [-2, -1, -1, 1, 1, 2, 0][Math.floor(r() * 7)]; p = Math.max(-1, Math.min(9, p)); notes.push({ d: p, strong: i % 4 === 0 }); } bars.push(notes); } return bars; };
+  const A = mk(), B = mk();
+  const seq = [A[0], A[1], A[0], A[1], B[0], B[1], A[0], A[1]];
+  seq.forEach((bar, bi) => {
+    const cd = T.prog[bi % 4];
+    out.push(bar.map((n, i) => { if (!n) return null; let d = n.d + cd; if (n.strong) { const ct = [cd, cd + 2, cd + 4]; d = ct.reduce((a, b) => Math.abs(b - d) < Math.abs(a - d) ? b : a); } if (bi === 7 && i >= 6) d = 7; return deg(root, sc, d); }));
+  });
+  return out;
+}
+
+function renderTrack(name, stem, ctx) {
+  const T = TRACKS[name], k = new Kit(ctx, ctx.destination), sc = SCALES[T.sc], beat = 60 / T.bpm, bar = beat * 4, r = rng(T.seed);
+  const sw = i => (i % 2 ? T.swing * beat / 2 : 0);
+  const mel = melody(T, rng(T.seed + 7));
+  const lead = stem === 'top' ? k.echo(...T.echo) : null;
+  for (let pass = 0; pass < 2; pass++) for (let b = 0; b < 8; b++) {
+    const t0 = (pass * 8 + b) * bar, cd = T.prog[b % 4], ch = chord(T.root, sc, cd, T.seventh ? 4 : 3), next = chord(T.root, sc, T.prog[(b + 1) % 4], 3);
+    if (stem === 'base') {
+      // drums
+      for (let e = 0; e < 8; e++) {
+        const t = t0 + e * beat / 2 + sw(e);
+        switch (T.drums) {
+          case 'soft': if (e === 0) k.kick(t, .5); if (e === 4) k.rim(t, .14); if (e % 2) k.hat(t, .04); break;
+          case 'swing': if (e === 0 || e === 4 || e === 5 && b % 2) k.kick(t, .7); if (e === 2 || e === 6) k.snare(t, .22); k.hat(t, e % 2 ? .06 : .09); break;
+          case 'shuffle': if (e === 0 || e === 3 || e === 4) k.kick(t, .65); if (e === 6) k.snare(t, .28); k.shaker(t, .05); k.shaker(t + beat / 4, .03); break;
+          case 'lofi': if (e === 0 || e === 5 || e === 7 && b % 2 === 0) k.kick(t, .6); if (e === 2 || e === 6) k.rim(t, .2); if (e % 2 === 0 || r() < .3) k.hat(t, .05); break;
+          case 'drive': k.kick(t0 + Math.floor(e / 2) * beat, e % 2 ? 0 : .8); if (e === 2 || e === 6) k.snare(t, .32); k.hat(t, .07); k.hat(t + beat / 4, .04); if (b === 0 && e === 0) k.hat(t, .14, true); break;
+        }
+      }
+      // bass
+      const B = n => mtof(n), bl = { cut: 900, q: 1.2, a: .004, d: .14, s: .4, r: .05 };
+      switch (T.bass) {
+        case 'drone': k.tone('triangle', B(ch[0]), t0, bar * .95, .32, { a: .2, d: .4, s: .7, r: .3, cut: 700 }); k.tone('triangle', B(ch[2] - 12), t0 + bar / 2, bar * .45, .18, { a: .1, cut: 600 }); break;
+        case 'sneak': [[0, ch[0]], [3, ch[2]], [4, ch[0]], [5, ch[1]], [7, next[0] + 1 === ch[0] ? next[0] - 1 : next[0] - 1]].forEach(([e, n]) => k.tone('square', B(n), t0 + e * beat / 2 + sw(e), beat * .22, .14, bl)); break;
+        case 'syncop': [[0, ch[0]], [2, ch[0]], [3, ch[2]], [5, ch[0]], [6, ch[1]]].forEach(([e, n]) => k.tone('triangle', B(n), t0 + e * beat / 2 + sw(e), beat * .3, .3, { ...bl, cut: 1100 })); break;
+        case 'walk': [ch[0], ch[1], ch[2], next[0] - 1].forEach((n, i) => k.tone('triangle', B(n), t0 + i * beat, beat * .7, .3, { ...bl, s: .6, cut: 1000 })); break;
+        case 'pulse': for (let e = 0; e < 8; e++) k.tone('square', B(ch[0] + (e % 2 ? 12 : 0)), t0 + e * beat / 2, beat * .3, .12, bl); break;
+      }
+      if (T.pad) ch.forEach((n, i) => { k.tone('sawtooth', mtof(n + 12), t0, bar * .92, .035, { a: .3, d: .5, s: .8, r: .4, cut: 1300, det: i * 7 - 7 }); k.tone('sawtooth', mtof(n + 12), t0, bar * .92, .03, { a: .3, d: .5, s: .8, r: .4, cut: 1200, det: 9 - i * 5 }); });
+    } else {
+      // lead
+      const L = { slow: ['square', .2, { a: .02, d: .2, s: .7, r: .18, cut: 2200, vib: .005 }, 1.6], pluck: ['square', .21, { a: .004, d: .12, s: .25, r: .06, cut: 2600 }, .5], hard: ['sawtooth', .17, { a: .006, d: .1, s: .6, r: .06, cut: 3000, vib: .003 }, .8] }[T.lead];
+      mel[b].forEach((n, i) => { if (n !== null) k.tone(L[0], mtof(n), t0 + i * beat / 2 + sw(i), beat / 2 * L[3], L[1], { ...L[2], dest: lead }); });
+      if (T.arp) for (let s = 0; s < 16; s++) { const n = ch[[0, 1, 2, 1][s % 4]] + 24 + (s >= 8 ? 12 : 0); k.tone('triangle', mtof(n), t0 + s * beat / 4, beat * .18, .12, { a: .002, d: .06, s: .2, r: .03, cut: 3500, dest: lead }); }
+    }
+  }
+  return bar * 8;
+}
+
+// ---- extra sound effects (the rest come from the prototype's synth)
+const FX = {
+  step(k) { k.noise(0, .025, .18, 'bandpass', 1400 + Math.random() * 400, 2.5); },
+  combo(k) { [0, 4, 7, 12].forEach((s, i) => k.tone('square', mtof(76 + s), i * .055, .05, .07, { a: .002, d: .04, s: .5, r: .05, cut: 4000 })); },
+  tip(k) { [0, 7].forEach((s, i) => k.tone('triangle', mtof(81 + s), i * .09, .12, .12, { a: .004, d: .1, s: .4, r: .15 })); },
+  back(k) { k.tone('square', mtof(72), 0, .05, .05, { a: .002, d: .04, s: .4, r: .04, glide: mtof(76) }); },
+};
+
+window.renderStem = async (name, stem) => {
+  const T = TRACKS[name], len = (60 / T.bpm) * 4 * 8, ctx = new OfflineAudioContext(1, Math.ceil(SR * len * 2), SR);
+  renderTrack(name, stem, ctx);
+  const buf = await ctx.startRendering(), d = buf.getChannelData(0), n = Math.round(SR * len);
+  return Array.from(d.subarray(n, n * 2));  // the second pass: tails of the first loop are already in it
+};
+window.renderFx = async name => { const ctx = new OfflineAudioContext(1, SR, SR), k = new Kit(ctx, ctx.destination); FX[name](k); const b = await ctx.startRendering(); return Array.from(b.getChannelData(0)); };
+window.TRACK_NAMES = Object.keys(TRACKS);
+window.FX_NAMES = Object.keys(FX);
+window.SR = SR;
+</script>
+</body>
+</html>

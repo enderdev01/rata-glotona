@@ -1,0 +1,30 @@
+<template>
+  <style>
+    @font-face { font-family: "Pixelify Sans"; src: url("assets/fonts/PixelifySans.ttf"); font-weight: 400 700; }
+    #root { position: absolute; inset: 0; }
+    .card { position: absolute; inset: 0; background-image: repeating-linear-gradient(0deg, rgba(0,0,0,0.16) 0 4px, transparent 4px 8px); }
+    .k { background-color: #0b0907; }
+    .r { background-color: #c4483e; }
+    .line { position: absolute; left: 0; width: 100%; text-align: center; }
+    .t { display: inline-block; padding: 0 12px 12px 0; font-family: "Pixelify Sans"; font-weight: 700; line-height: 1; letter-spacing: 0.02em; color: #efe2c0; white-space: nowrap; }
+    .r .t { text-shadow: 8px 8px 0 #5a1a16; }
+    .k .t, .ov .t { text-shadow: 8px 8px 0 #120f0b; }
+    
+  </style>
+  <div id="root" data-composition-id="v-streak" data-width="1080" data-height="1920">
+    <div id="v-st0" class="clip ov" data-start="0.0" data-duration="0.508" style="position: absolute; top: 300px; left: 0; width: 100%; text-align: center;"><span id="v-st0t" class="t" style="font-size: 200px; color: #efe2c0">x2</span></div>
+    <div id="v-st1" class="clip ov" data-start="0.508" data-duration="0.508" style="position: absolute; top: 300px; left: 0; width: 100%; text-align: center;"><span id="v-st1t" class="t" style="font-size: 200px; color: #efe2c0">x3</span></div>
+    <div id="v-st2" class="clip ov" data-start="1.017" data-duration="0.508" style="position: absolute; top: 300px; left: 0; width: 100%; text-align: center;"><span id="v-st2t" class="t" style="font-size: 200px; color: #efe2c0">x4</span></div>
+    <div id="v-st3" class="clip ov" data-start="1.525" data-duration="0.508" style="position: absolute; top: 300px; left: 0; width: 100%; text-align: center;"><span id="v-st3t" class="t" style="font-size: 200px; color: #c4483e">x5</span></div>
+  </div>
+  <script>
+    (() => {
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo("#v-st0t", { scale: 1.6 }, { scale: 1, duration: 0.1, ease: "steps(3)" }, 0.0);
+      tl.fromTo("#v-st1t", { scale: 1.6 }, { scale: 1, duration: 0.1, ease: "steps(3)" }, 0.508);
+      tl.fromTo("#v-st2t", { scale: 1.6 }, { scale: 1, duration: 0.1, ease: "steps(3)" }, 1.017);
+      tl.fromTo("#v-st3t", { scale: 1.6 }, { scale: 1, duration: 0.1, ease: "steps(3)" }, 1.525);
+      window.__timelines["v-streak"] = tl;
+    })();
+  </script>
+</template>
