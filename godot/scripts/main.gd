@@ -1328,7 +1328,8 @@ func boss_down(b: Body) -> void:
 	sfx.play("crash")
 	sfx.play("exit")
 	pop("¡K.O.!", b.x + b.w / 2, b.y - 30, "#efd27a")
-	msg("¡Venciste a %s!" % b.title, 170)
+	# "a El Gato" contracts to "al Gato"
+	msg("¡Venciste %s!" % (("al " + b.title.substr(3)) if b.title.begins_with("El ") else ("a " + b.title)), 170)
 	burst(b.x + b.w / 2, b.y + 10, 20, ["#efd27a", "#c4483e", "#86a83e", "#fff1c0", "#c48542"], 3)
 	for k in ["bun", "cheese", "meat", "leaf"]:
 		chunks(b.x + b.w / 2, b.y + 16, k, 3, 2.6)
