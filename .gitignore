@@ -1,5 +1,6 @@
 # agent tooling cache
 .atl/
+.wrangler/
 .DS_Store
 node_modules/
 
